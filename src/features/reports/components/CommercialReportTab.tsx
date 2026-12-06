@@ -1,6 +1,5 @@
 import { AlertCircle, BarChart3 } from 'lucide-react';
 import { MetricCard } from '../../../components/common/MetricCard.tsx';
-import { MotionStaggerGrid } from '../../../components/motion/MotionPrimitives.tsx';
 import type { ReportsOverview } from '../../../types/erp.ts';
 import { formatDate, formatFcfa, formatNumber } from '../../../utils/format.ts';
 
@@ -12,7 +11,7 @@ interface CommercialReportTabProps {
 export function CommercialReportTab({ data, periodLabel }: CommercialReportTabProps) {
   return (
     <>
-      <MotionStaggerGrid className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <MetricCard
           label="CA Marchandises (hors retour emballages)"
           value={formatFcfa(data.commercial.merchandise_revenue)}
@@ -35,7 +34,7 @@ export function CommercialReportTab({ data, periodLabel }: CommercialReportTabPr
           value={formatFcfa(data.stock.knownValuationFcfa)}
           hint={`${data.stock.product_count} produits actifs`}
         />
-      </MotionStaggerGrid>
+      </div>
 
       {(data.profitability.unknownCostLines > 0 || data.stock.unknown_cost_products > 0) && (
         <div className="flex items-start gap-3 rounded-xl border border-amber-200 dark:border-amber-900/50 bg-amber-50/60 dark:bg-amber-950/20 p-4 text-xs text-[#D9901A]">

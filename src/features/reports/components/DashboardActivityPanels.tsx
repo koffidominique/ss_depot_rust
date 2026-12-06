@@ -1,10 +1,4 @@
 import { Link } from 'react-router-dom';
-import { motion } from 'motion/react';
-import {
-  DP_CARD_HOVER,
-  DP_EASE,
-  DP_SPRING,
-} from '../../../components/motion/MotionPrimitives.tsx';
 import type { DashboardData } from '../../../types/erp.ts';
 import { formatDateTime, formatFcfa, formatQty } from '../../../utils/format.ts';
 
@@ -18,13 +12,7 @@ export function DashboardTopProductsCard({
   topProducts: DashboardData['topProducts'];
 }) {
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 10 }}
-      animate={{ opacity: 1, y: 0 }}
-      whileHover={DP_CARD_HOVER}
-      transition={{ ...DP_SPRING, opacity: { duration: 0.24, ease: DP_EASE } }}
-      className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111A2E] dp-surface-interactive p-5"
-    >
+    <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111A2E] dp-surface p-5">
       <h3 className="font-display text-sm font-semibold text-[#182230] dark:text-slate-100">
         Top produits vendus
       </h3>
@@ -57,7 +45,7 @@ export function DashboardTopProductsCard({
           ))
         )}
       </div>
-    </motion.div>
+    </div>
   );
 }
 
@@ -71,13 +59,7 @@ export function DashboardBottomPanels({
   return (
     <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
       {/* Alertes de stock */}
-      <motion.div
-        initial={{ opacity: 0, y: 10 }}
-        animate={{ opacity: 1, y: 0 }}
-        whileHover={DP_CARD_HOVER}
-        transition={{ ...DP_SPRING, opacity: { duration: 0.26, ease: DP_EASE } }}
-        className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111A2E] dp-surface-interactive p-5"
-      >
+      <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111A2E] dp-surface p-5">
         <div className="flex items-center justify-between">
           <h3 className="font-display text-sm font-semibold text-[#182230] dark:text-slate-100">
             Alertes de stock
@@ -121,16 +103,10 @@ export function DashboardBottomPanels({
             ))
           )}
         </div>
-      </motion.div>
+      </div>
 
       {/* Journal d'audit récent */}
-      <motion.div
-        initial={{ opacity: 0, y: 10 }}
-        animate={{ opacity: 1, y: 0 }}
-        whileHover={DP_CARD_HOVER}
-        transition={{ ...DP_SPRING, opacity: { duration: 0.28, ease: DP_EASE } }}
-        className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111A2E] dp-surface-interactive p-5"
-      >
+      <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111A2E] dp-surface p-5">
         <h3 className="font-display text-sm font-semibold text-[#182230] dark:text-slate-100">
           Journal d&apos;audit récent
         </h3>
@@ -160,7 +136,7 @@ export function DashboardBottomPanels({
             ))
           )}
         </div>
-      </motion.div>
+      </div>
     </div>
   );
 }
