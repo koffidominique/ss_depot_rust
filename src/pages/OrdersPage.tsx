@@ -348,6 +348,22 @@ export function OrdersPage() {
                     }),
                   )
                 }
+                onInvoiceAndPay={() =>
+                  actionMutation.mutate(async () => {
+                    let detail =
+                      activeOrder.order.status === 'delivered'
+                        ? await apiClient.invoiceCustomerOrder(activeOrder.order.id)
+                        : activeOrder;
+                    const due = detail.order.total_to_collect_xof - detail.order.paid_xof;
+                    if (due > 0) {
+                      detail = await apiClient.payCustomerOrder(activeOrder.order.id, {
+                        amount_xof: due,
+                        method: detail.order.payment_method ?? 'cash',
+                      });
+                    }
+                    return detail;
+                  })
+                }
                 onCancel={() =>
                   actionMutation.mutate(() => apiClient.cancelCustomerOrder(activeOrder.order.id))
                 }
