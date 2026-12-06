@@ -255,10 +255,6 @@ export function OrdersPage() {
             <InlineAlert variant="error" message={error} onDismiss={() => setError(null)} />
           </div>
         )}
-        {/* Diagnostic temporaire : le message d'échec d'action doit être lisible par le test E2E. */}
-        <p data-testid="order-action-error" className="sr-only">
-          {error ?? ''}
-        </p>
 
         <div
           className={

@@ -317,11 +317,7 @@ test.describe('DEPOTPRO PREMIUM V3 — Scénarios E2E Interface & Métier', () =
     await expect(page.getByText(/\(DELIVERED\)/)).toBeVisible();
 
     await page.getByRole('button', { name: /Encaisser solde/i }).click();
-    // Diagnostic : remonte le message d'erreur métier si le statut n'atteint pas PAID.
-    await expect(page.getByText(/\(PAID\)/)).toBeVisible({ timeout: 8000 }).catch(async (err) => {
-      const diag = await page.getByTestId('order-action-error').textContent();
-      throw new Error(`Encaissement bloqué. Erreur affichée : ${JSON.stringify(diag)}\n${err}`);
-    });
+    await expect(page.getByText(/\(PAID\)/)).toBeVisible();
 
     await page.getByRole('button', { name: /Retourner 1 Casier 24 × 33cl verre/i }).click();
     await expect(
