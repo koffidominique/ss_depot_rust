@@ -46,6 +46,8 @@ export class TauriApiClient implements ApiClient {
   createCategory = tauriCatalogApi.createCategory;
   updateCategory = tauriCatalogApi.updateCategory;
   listProducts = tauriCatalogApi.listProducts;
+  getProduct = tauriCatalogApi.getProduct;
+  listProductPriceHistory = tauriCatalogApi.listProductPriceHistory;
   createProduct = tauriCatalogApi.createProduct;
   updateProduct = tauriCatalogApi.updateProduct;
   deleteProduct = tauriCatalogApi.deleteProduct;

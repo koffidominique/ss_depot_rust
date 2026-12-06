@@ -1,9 +1,17 @@
 import type { ColumnDef } from '@tanstack/react-table';
-import { Archive, Edit3, Image as ImageIcon, Layers, Power, Trash2 } from 'lucide-react';
+import { Archive, Edit3, Image as ImageIcon, Layers, Power, Tag, Trash2 } from 'lucide-react';
 import { DataTable } from '../../../components/tables/DataTable.tsx';
-import { StatusBadge } from '../../../components/common/StatusBadge.tsx';
-import type { Product, ProductPackaging } from '../../../types/erp.ts';
-import { formatFcfa, formatQty, packagingContentsLabel } from '../../../utils/format.ts';
+import type { Product } from '../../../types/erp.ts';
+import { formatFcfa, formatQty } from '../../../utils/format.ts';
+import {
+  BEVERAGE_CATEGORY_LABELS,
+  classifyBeverage,
+} from '../utils/productCategory.ts';
+
+/* ============================================================================
+ * Liste produits — l'essentiel d'abord : nom, catégorie, prix d'achat,
+ * prix de vente, stock. Les détails techniques restent dans la fiche.
+ * ============================================================================ */
 
 interface ProductsTableProps {
   items: Product[];
@@ -12,10 +20,21 @@ interface ProductsTableProps {
   total: number;
   onPageChange: (page: number) => void;
   onEdit: (product: Product) => void;
-  onManagePackagings: (product: Product, targetPkg?: ProductPackaging) => void;
+  onOpenDetail?: (product: Product) => void;
+  onManagePackagings: (product: Product) => void;
+  onEditPrices: (product: Product) => void;
   onToggleArchive: (product: Product) => void;
   canDelete?: boolean;
   onDelete?: (product: Product) => void;
+  emptyMessage?: string;
+}
+
+function primaryPackaging(product: Product) {
+  return (
+    product.packagings.find((pkg) => pkg.is_active) ??
+    product.packagings[0] ??
+    null
+  );
 }
 
 export function ProductsTable({
@@ -25,154 +44,193 @@ export function ProductsTable({
   total,
   onPageChange,
   onEdit,
+  onOpenDetail,
   onManagePackagings,
+  onEditPrices,
   onToggleArchive,
   canDelete = false,
   onDelete,
+  emptyMessage = 'Aucun produit ne correspond aux filtres sélectionnés.',
 }: ProductsTableProps) {
   const columns: ColumnDef<Product>[] = [
-    {
-      accessorKey: 'reference',
-      header: 'Référence',
-      cell: ({ row }) => (
-        <div>
-          <div className="font-mono-num text-xs font-semibold text-[#182230] dark:text-slate-100">
-            {row.original.reference}
-          </div>
-          {row.original.barcode && (
-            <div className="font-mono-num text-[11px] text-[#667085] dark:text-slate-400">
-              {row.original.barcode}
-            </div>
-          )}
-        </div>
-      ),
-    },
     {
       accessorKey: 'name',
       header: 'Produit',
       cell: ({ row }) => (
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2.5">
           {row.original.image_path ? (
             <img
               src={row.original.image_path}
-              alt={row.original.name}
+              alt=""
               loading="lazy"
-              className="h-9 w-9 rounded-lg border border-slate-200 dark:border-slate-700 object-cover shrink-0 bg-slate-50"
+              className="h-9 w-9 shrink-0 rounded-lg border border-slate-200 bg-slate-50 object-cover dark:border-slate-700"
             />
           ) : (
-            <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 text-slate-400 shrink-0">
-              <ImageIcon className="h-4 w-4" />
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-slate-50 text-slate-400 dark:border-slate-800 dark:bg-slate-900">
+              <ImageIcon className="h-4 w-4" aria-hidden="true" />
             </div>
           )}
           <div className="min-w-0">
-            <div className="font-medium text-[#182230] dark:text-slate-100 truncate">
+            <button
+              type="button"
+              onClick={(event) => {
+                event.stopPropagation();
+                if (onOpenDetail) onOpenDetail(row.original);
+                else onEdit(row.original);
+              }}
+              title="Ouvrir la fiche produit"
+              className="block max-w-[260px] truncate text-left font-medium text-[#182230] hover:text-[#2563EB] hover:underline dark:text-slate-100 dark:hover:text-[#60A5FA]"
+            >
               {row.original.name}
-              {row.original.variant_label ? (
-                <span className="ml-1.5 text-xs font-normal text-[#667085] dark:text-slate-400">
-                  ({row.original.variant_label})
-                </span>
-              ) : null}
-            </div>
-            <div className="text-xs text-[#667085] dark:text-slate-400 truncate">
-              {row.original.category_name}
-              {row.original.brewery_name ? ` · ${row.original.brewery_name}` : ''}
-              {row.original.brand ? ` · ${row.original.brand}` : ''}
-              {row.original.supplier_name ? ` · ${row.original.supplier_name}` : ''}
+            </button>
+            <div className="font-mono-num text-[11px] text-[#667085] dark:text-slate-400">
+              {row.original.reference}
+              {row.original.is_active === 0 ? ' · archivé' : ''}
             </div>
           </div>
         </div>
       ),
     },
     {
-      accessorKey: 'stock_milli',
-      header: 'Stock actuel',
+      id: 'beverage_category',
+      header: 'Catégorie',
       cell: ({ row }) => {
-        const low = row.original.stock_milli <= row.original.min_stock_milli;
+        const category = classifyBeverage({
+          is_alcoholic: row.original.is_alcoholic,
+          category_name: row.original.category_name,
+          subcategory_name: row.original.subcategory_name,
+        });
+        const styles =
+          category === 'alcool'
+            ? 'bg-amber-50 text-amber-800 dark:bg-amber-950/40 dark:text-amber-300'
+            : category === 'sans_alcool'
+              ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300'
+              : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300';
         return (
-          <div className="font-mono-num">
-            <span
-              className={`font-semibold ${
-                row.original.stock_milli <= 0
-                  ? 'text-[#DC4545]'
-                  : low
-                    ? 'text-[#D9901A]'
-                    : 'text-[#16A36A] dark:text-emerald-400'
-              }`}
-            >
-              {formatQty(row.original.stock_milli, row.original.base_unit)}
+          <div className="space-y-1">
+            <span className={`inline-block rounded px-1.5 py-0.5 text-[11px] font-semibold ${styles}`}>
+              {BEVERAGE_CATEGORY_LABELS[category]}
             </span>
-            <div className="text-[11px] text-[#667085] dark:text-slate-400">
-              Seuil : {formatQty(row.original.min_stock_milli, row.original.base_unit)}
+            <div className="truncate text-[11px] text-[#667085] dark:text-slate-400">
+              {row.original.category_name}
             </div>
           </div>
         );
       },
     },
     {
-      id: 'packagings',
-      header: 'Conditionnements & tarifs détail',
-      cell: ({ row }) => (
-        <div className="space-y-0.5 text-xs">
-          {row.original.packagings.map((pk) => (
-            <button
-              key={pk.id}
-              type="button"
-              onClick={() => onManagePackagings(row.original, pk)}
-              title={`Modifier ${pk.name}`}
-              className={`flex items-center gap-2 rounded px-1 -mx-1 py-0.5 text-left hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors ${
-                pk.is_active
-                  ? 'text-[#182230] dark:text-slate-300'
-                  : 'opacity-50 line-through text-[#667085]'
-              }`}
-            >
-              <span className="font-medium capitalize">{pk.name}</span>
-              <span className="rounded bg-blue-50 px-1.5 py-0.5 font-semibold text-blue-700 dark:bg-blue-950/40 dark:text-blue-300 tabular-nums">
-                {packagingContentsLabel(pk.name, row.original.base_unit, pk.coefficient_milli)}
-              </span>
-              <span className="font-mono-num text-[#2563EB] dark:text-[#60A5FA]">
-                {formatFcfa(pk.retail_price)}
-              </span>
-              {pk.deposit_mode === 'deposit' && (
-                <span className="text-[11px] text-[#D9901A] dark:text-amber-400">
-                  Consigné
-                  {((pk.bottle_deposit_amount ?? 0) > 0 || (pk.package_deposit_amount ?? 0) > 0)
-                    ? ` (${formatFcfa((pk.bottle_deposit_amount ?? 0) + (pk.package_deposit_amount ?? 0))})`
-                    : ''}
-                </span>
-              )}
-            </button>
-          ))}
-          {row.original.sales_units && row.original.sales_units.length > 0 && (
-            <div className="text-[11px] text-[#667085] dark:text-slate-400 pt-0.5">
-              +{row.original.sales_units.length} unité{row.original.sales_units.length > 1 ? 's' : ''} de vente V4
-            </div>
-          )}
-        </div>
-      ),
+      id: 'purchase_price',
+      header: 'Prix d’achat',
+      cell: ({ row }) => {
+        const pkg = primaryPackaging(row.original);
+        const price = pkg?.purchase_price ?? row.original.purchase_price;
+        const averageCost = row.original.average_cost_fcfa;
+        return (
+          <button
+            type="button"
+            onClick={(event) => {
+              event.stopPropagation();
+              onEditPrices(row.original);
+            }}
+            title="Modifier les prix"
+            className="block w-full rounded text-right hover:bg-blue-50/70 dark:hover:bg-slate-800/70"
+          >
+            <span className="font-mono-num block text-xs font-semibold">{formatFcfa(price)}</span>
+            <span className="block text-[11px] text-[#667085] dark:text-slate-400">
+              {pkg ? `le ${pkg.name}` : ''}
+              {averageCost !== null && averageCost !== undefined
+                ? ` · CUMP ${formatFcfa(averageCost)}`
+                : ''}
+            </span>
+          </button>
+        );
+      },
     },
     {
-      accessorKey: 'is_active',
-      header: 'Statut',
-      cell: ({ row }) => <StatusBadge status={row.original.is_active ? 'active' : 'archived'} />,
+      id: 'retail_price',
+      header: 'Prix de vente',
+      cell: ({ row }) => {
+        const pkg = primaryPackaging(row.original);
+        const price = pkg?.retail_price ?? row.original.retail_price;
+        const margin =
+          price !== null && price !== undefined
+            ? price - (pkg?.purchase_price ?? row.original.purchase_price ?? 0)
+            : null;
+        return (
+          <button
+            type="button"
+            onClick={(event) => {
+              event.stopPropagation();
+              onEditPrices(row.original);
+            }}
+            title="Modifier les prix"
+            className="block w-full rounded text-right hover:bg-blue-50/70 dark:hover:bg-slate-800/70"
+          >
+            <span className="font-mono-num block text-xs font-bold text-[#2563EB] dark:text-[#60A5FA]">
+              {formatFcfa(price)}
+            </span>
+            <span
+              className={`block text-[11px] ${
+                margin !== null && margin < 0 ? 'text-[#DC4545]' : 'text-[#667085] dark:text-slate-400'
+              }`}
+            >
+              {margin !== null ? `Marge ${formatFcfa(margin)}` : ''}
+            </span>
+          </button>
+        );
+      },
+    },
+    {
+      accessorKey: 'stock_milli',
+      header: 'Stock',
+      cell: ({ row }) => {
+        const low = row.original.stock_milli <= row.original.min_stock_milli;
+        const out = row.original.stock_milli <= 0;
+        return (
+          <div className="text-right">
+            <span
+              className={`font-mono-num text-xs font-semibold ${
+                out ? 'text-[#DC4545]' : low ? 'text-[#D9901A]' : 'text-[#16A36A] dark:text-emerald-400'
+              }`}
+            >
+              {formatQty(row.original.stock_milli, row.original.base_unit)}
+            </span>
+            <div className="text-[11px] text-[#667085] dark:text-slate-400">
+              Seuil {formatQty(row.original.min_stock_milli, row.original.base_unit)}
+            </div>
+          </div>
+        );
+      },
     },
     {
       id: 'actions',
-      header: 'Actions',
+      header: '',
       cell: ({ row }) => (
-        <div className="flex items-center gap-1.5">
+        <div className="flex items-center justify-end gap-1">
+          <button
+            type="button"
+            onClick={() => onEditPrices(row.original)}
+            title="Modifier rapidement les prix"
+            aria-label={`Modifier les prix de ${row.original.name}`}
+            className="rounded-md border border-slate-200 p-1.5 text-[#2563EB] hover:bg-blue-50 dark:border-slate-700 dark:text-[#60A5FA] dark:hover:bg-slate-800"
+          >
+            <Tag className="h-3.5 w-3.5" />
+          </button>
           <button
             type="button"
             onClick={() => onEdit(row.original)}
-            title="Modifier le produit"
-            className="rounded-md border border-slate-200 dark:border-slate-700 p-1.5 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
+            title="Modifier la fiche complète"
+            aria-label={`Modifier ${row.original.name}`}
+            className="rounded-md border border-slate-200 p-1.5 text-slate-600 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
           >
             <Edit3 className="h-3.5 w-3.5" />
           </button>
           <button
             type="button"
             onClick={() => onManagePackagings(row.original)}
-            title="Configurer les conditionnements"
-            className="rounded-md border border-slate-200 dark:border-slate-700 p-1.5 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
+            title="Conditionnements et casiers"
+            aria-label={`Conditionnements de ${row.original.name}`}
+            className="rounded-md border border-slate-200 p-1.5 text-slate-600 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
           >
             <Layers className="h-3.5 w-3.5" />
           </button>
@@ -180,25 +238,18 @@ export function ProductsTable({
             type="button"
             onClick={() => onToggleArchive(row.original)}
             title={row.original.is_active ? 'Archiver' : 'Réactiver'}
-            className={`rounded-md border p-1.5 transition-colors ${
-              row.original.is_active
-                ? 'border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
-                : 'border-emerald-200 dark:border-emerald-800 text-[#16A36A] dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/30'
-            }`}
+            aria-label={row.original.is_active ? `Archiver ${row.original.name}` : `Réactiver ${row.original.name}`}
+            className="rounded-md border border-slate-200 p-1.5 text-slate-600 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
           >
-            {row.original.is_active ? (
-              <Archive className="h-3.5 w-3.5" />
-            ) : (
-              <Power className="h-3.5 w-3.5" />
-            )}
+            {row.original.is_active ? <Archive className="h-3.5 w-3.5" /> : <Power className="h-3.5 w-3.5" />}
           </button>
           {canDelete && onDelete && (
             <button
               type="button"
               onClick={() => onDelete(row.original)}
-              title="Supprimer définitivement (Owner)"
+              title="Supprimer définitivement (Propriétaire)"
               aria-label={`Supprimer ${row.original.name}`}
-              className="rounded-md border border-rose-200 dark:border-rose-900/60 p-1.5 text-[#DC4545] dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/30"
+              className="rounded-md border border-rose-200 p-1.5 text-[#DC4545] hover:bg-rose-50 dark:border-rose-900/60 dark:text-rose-400 dark:hover:bg-rose-950/30"
             >
               <Trash2 className="h-3.5 w-3.5" />
             </button>
@@ -216,7 +267,8 @@ export function ProductsTable({
       totalPages={totalPages}
       total={total}
       onPageChange={onPageChange}
-      emptyMessage="Aucun produit ne correspond aux filtres sélectionnés."
+      onRowClick={onOpenDetail ?? onEdit}
+            emptyMessage={emptyMessage}
     />
   );
 }

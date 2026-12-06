@@ -14,6 +14,7 @@ import type {
   PackagingTypeRef,
   PaginatedResult,
   Product,
+  ProductPriceHistoryEntry,
   ProductSalesUnit,
   ProductSupplierLink,
   PurchaseOrder,
@@ -82,6 +83,11 @@ export interface CatalogApiClient {
     page?: number;
     pageSize?: number;
   }): Promise<PaginatedResult<Product>>;
+  getProduct(id: number): Promise<Product>;
+  listProductPriceHistory(
+    productId: number,
+    params?: { page?: number; pageSize?: number },
+  ): Promise<PaginatedResult<ProductPriceHistoryEntry>>;
   createProduct(input: Record<string, unknown>): Promise<Product>;
   updateProduct(id: number, input: Record<string, unknown>): Promise<Product>;
   deleteProduct(id: number): Promise<DeleteProductResult>;

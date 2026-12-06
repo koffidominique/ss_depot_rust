@@ -23,6 +23,7 @@ export function useProductMutations(callbacks: {
   onSavedProduct: () => void;
   onSavedPackaging: (isUpdate: boolean) => void;
   onArchivedProduct: () => void;
+  onPricesUpdated?: () => void;
   onDeletedProduct?: (res: DeleteProductResult) => void;
   onDeleteError?: (message: string) => void;
   onAppliedPresets?: (res: ApplyCatalogPresetsResult) => void;
@@ -196,6 +197,30 @@ export function useProductMutations(callbacks: {
     },
   });
 
+  /** Modification rapide des deux prix depuis la liste, sans ouvrir la fiche complète. */
+  const updatePricesMutation = useMutation({
+    mutationFn: ({
+      product,
+      purchasePrice,
+      retailPrice,
+    }: {
+      product: Product;
+      purchasePrice: number;
+      retailPrice: number;
+    }) =>
+      apiClient.updateProduct(product.id, {
+        purchase_price: purchasePrice,
+        retail_price: retailPrice,
+      }),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['products'] });
+      qc.invalidateQueries({ queryKey: ['stock'] });
+      callbacks.onPricesUpdated?.();
+    },
+    onError: (err) =>
+      callbacks.onError(err instanceof Error ? err.message : 'Erreur mise à jour des prix.'),
+  });
+
   const upsertPkgMutation = useMutation({
     mutationFn: ({
       productId,
@@ -301,6 +326,7 @@ export function useProductMutations(callbacks: {
   return {
     saveProductMutation,
     archiveMutation,
+    updatePricesMutation,
     upsertPkgMutation,
     createCategoryMutation,
     importCsvMutation,

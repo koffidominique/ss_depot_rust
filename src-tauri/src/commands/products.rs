@@ -143,6 +143,20 @@ pub async fn create_product(
 }
 
 #[tauri::command]
+pub async fn get_product(
+    state: State<'_, DesktopState>,
+    token: String,
+    id: i64,
+) -> Result<serde_json::Value, String> {
+    let actor = verify_desktop_perm(&state, &token, Permission::CatalogRead).await?;
+    let db = state.db().await;
+    let prod = auth::with_actor(actor, products::get_product_by_id(&db, id))
+        .await
+        .map_err(|e| e.to_string())?;
+    serde_json::to_value(prod).map_err(|e| e.to_string())
+}
+
+#[tauri::command]
 pub async fn update_product(
     state: State<'_, DesktopState>,
     token: String,

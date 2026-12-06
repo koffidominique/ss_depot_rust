@@ -69,22 +69,6 @@ export function ProductStepPackaging({
             />
           </div>
 
-          <div>
-            <label htmlFor="product-base-unit" className="block text-xs font-medium">
-              Unité de base (stock)
-            </label>
-            <select
-              id="product-base-unit"
-              {...form.register('base_unit')}
-              className="mt-1 w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-sm"
-            >
-              <option value="bouteille">bouteille</option>
-              <option value="canette">canette</option>
-              <option value="casier">casier</option>
-              <option value="carton">carton</option>
-              <option value="pack">pack</option>
-            </select>
-          </div>
 
           <div>
             <label className="block text-xs font-medium">Conditionnement principal</label>

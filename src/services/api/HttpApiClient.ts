@@ -46,6 +46,8 @@ export class HttpApiClient implements ApiClient {
   createCategory = httpCatalogApi.createCategory;
   updateCategory = httpCatalogApi.updateCategory;
   listProducts = httpCatalogApi.listProducts;
+  getProduct = httpCatalogApi.getProduct;
+  listProductPriceHistory = httpCatalogApi.listProductPriceHistory;
   createProduct = httpCatalogApi.createProduct;
   updateProduct = httpCatalogApi.updateProduct;
   deleteProduct = httpCatalogApi.deleteProduct;

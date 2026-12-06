@@ -13,6 +13,8 @@ interface ProductStepIdentityProps {
   breweries?: Brewery[];
   brands?: BrandRef[];
   onImageFileChange: (file: File | undefined) => Promise<void>;
+  /** Le nom est affiché dans la section « essentiels » du formulaire. */
+  hideName?: boolean;
 }
 
 export function ProductStepIdentity({
@@ -24,6 +26,7 @@ export function ProductStepIdentity({
   breweries,
   brands,
   onImageFileChange,
+  hideName = false,
 }: ProductStepIdentityProps) {
   const selectedCatId = form.watch('category_id');
   const watchedName = form.watch('name');
@@ -40,15 +43,15 @@ export function ProductStepIdentity({
 
   return (
     <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
-      <div className="sm:col-span-2">
+      <div className={hideName ? 'hidden' : 'sm:col-span-2'}>
         <label
-          htmlFor="product-name"
+          htmlFor={hideName ? 'product-name-hidden' : 'product-name'}
           className="block text-xs font-medium text-[#182230] dark:text-slate-200"
         >
           Nom du produit *
         </label>
         <input
-          id="product-name"
+          id={hideName ? 'product-name-hidden' : 'product-name'}
           type="text"
           aria-invalid={Boolean(form.formState.errors.name)}
           {...form.register('name')}

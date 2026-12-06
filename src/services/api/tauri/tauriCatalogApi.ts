@@ -43,6 +43,24 @@ export const tauriCatalogApi = {
         pageSize: params.pageSize,
       },
     ),
+  getProduct: (id: number) =>
+    tauriInvoke<Awaited<ReturnType<ApiClient["getProduct"]>>>("get_product", {
+      token: getStoredTauriToken(),
+      id,
+    }),
+  listProductPriceHistory: (
+    productId: number,
+    params: { page?: number; pageSize?: number } = {},
+  ) =>
+    tauriInvoke<Awaited<ReturnType<ApiClient["listProductPriceHistory"]>>>(
+      "list_product_price_history",
+      {
+        token: getStoredTauriToken(),
+        entityId: productId,
+        page: params.page ?? 1,
+        pageSize: params.pageSize ?? 25,
+      },
+    ),
   createProduct: (input: Record<string, unknown>) =>
     tauriInvoke<Awaited<ReturnType<ApiClient["createProduct"]>>>(
       "create_product",

@@ -221,3 +221,28 @@ pub async fn list_deposit_rules_v4(
         .map_err(|e| e.to_string())?;
     serde_json::to_value(res).map_err(|e| e.to_string())
 }
+
+#[tauri::command]
+pub async fn list_product_price_history(
+    state: State<'_, DesktopState>,
+    token: String,
+    entity_id: i64,
+    page: Option<i64>,
+    page_size: Option<i64>,
+) -> Result<serde_json::Value, String> {
+    let actor = verify_desktop_perm(&state, &token, Permission::CatalogRead).await?;
+    let db = state.db().await;
+    let query = catalogue::PaginatedQuery {
+        page: page.unwrap_or(1),
+        page_size: page_size.unwrap_or(25),
+        search: None,
+        include_archived: None,
+    };
+    let res = auth::with_actor(
+        actor,
+        catalogue::list_price_history(&db, query, Some("product".to_string()), Some(entity_id)),
+    )
+    .await
+    .map_err(|e| e.to_string())?;
+    serde_json::to_value(res).map_err(|e| e.to_string())
+}

@@ -66,6 +66,20 @@ export const httpCatalogApi = {
     }),
   listProducts: (params = {}) =>
     httpRequest<Awaited<ReturnType<ApiClient['listProducts']>>>(`/api/products${buildQueryString(params)}`),
+  getProduct: (id: number) =>
+    httpRequest<Awaited<ReturnType<ApiClient['getProduct']>>>(`/api/products/${id}`),
+  listProductPriceHistory: (
+    productId: number,
+    params: { page?: number; pageSize?: number } = {},
+  ) =>
+    httpRequest<Awaited<ReturnType<ApiClient['listProductPriceHistory']>>>(
+      `/api/price-history${buildQueryString({
+        search: 'product',
+        entityId: productId,
+        page: params.page ?? 1,
+        pageSize: params.pageSize ?? 25,
+      })}`
+    ),
   createProduct: (input: Record<string, unknown>) =>
     httpRequest<Awaited<ReturnType<ApiClient['createProduct']>>>('/api/products', {
       method: 'POST',
