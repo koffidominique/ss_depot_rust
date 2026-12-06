@@ -69,12 +69,11 @@ export function DataTable<T>({
                       {header.isPlaceholder ? null : canSort ? (
                         <button
                           type="button"
-                          aria-label={`Trier par ${typeof header.column.columnDef.header === 'string' ? header.column.columnDef.header : header.column.id}`}
                           onClick={header.column.getToggleSortingHandler()}
                           className="inline-flex items-center gap-1 hover:text-[#182230] dark:hover:text-slate-200"
                         >
                           {flexRender(header.column.columnDef.header, header.getContext())}
-                          <ArrowUpDown className="h-3 w-3 opacity-60" />
+                          <ArrowUpDown className="h-3 w-3 opacity-60" aria-hidden="true" />
                         </button>
                       ) : (
                         flexRender(header.column.columnDef.header, header.getContext())
