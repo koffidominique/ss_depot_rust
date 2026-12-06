@@ -51,8 +51,6 @@ export function OrdersPage() {
     setEditingOrderId,
     activeOrder,
     setActiveOrder,
-    receiptDoc,
-    closeReceiptDoc,
     error,
     setError,
     clients,
@@ -507,7 +505,6 @@ export function OrdersPage() {
         </div>
       )}
       <DocumentPrintModal doc={printDoc} onClose={() => setPrintDoc(null)} />
-      <DocumentPrintModal doc={receiptDoc} onClose={closeReceiptDoc} />
     </div>
   );
 }
