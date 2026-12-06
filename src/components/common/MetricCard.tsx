@@ -1,12 +1,5 @@
 import { isValidElement, type ReactNode } from 'react';
-import { motion } from 'motion/react';
 import type { LucideIcon } from 'lucide-react';
-import {
-  DP_CARD_HOVER,
-  DP_CARD_TAP,
-  DP_EASE,
-  DP_SPRING,
-} from '../motion/MotionPrimitives.tsx';
 import { cn } from '../../utils/format.ts';
 
 interface MetricCardProps {
@@ -61,14 +54,9 @@ export function MetricCard({
   }
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 8, scale: 0.99 }}
-      animate={{ opacity: 1, y: 0, scale: 1 }}
-      whileHover={DP_CARD_HOVER}
-      whileTap={DP_CARD_TAP}
-      transition={{ ...DP_SPRING, opacity: { duration: 0.2, ease: DP_EASE } }}
+    <div
       className={cn(
-        'group rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111A2E] p-4 dp-surface-interactive',
+        'group rounded-xl border border-slate-200 bg-white p-4 transition-colors hover:border-slate-300 dark:border-slate-800 dark:bg-[#111A2E] dark:hover:border-slate-700',
         className
       )}
     >
@@ -86,6 +74,6 @@ export function MetricCard({
           {noteText}
         </div>
       )}
-    </motion.div>
+    </div>
   );
 }

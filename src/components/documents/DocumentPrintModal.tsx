@@ -224,7 +224,10 @@ export function DocumentPrintModal({
                     <Printer className="h-3.5 w-3.5" />
                     Imprimer
                   </button>
-                  <Dialog.Close className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-200">
+                  <Dialog.Close
+                    aria-label="Fermer l’aperçu du document"
+                    className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-200 dark:text-slate-400 dark:hover:bg-slate-700"
+                  >
                     <X className="h-4 w-4" />
                   </Dialog.Close>
                 </div>
