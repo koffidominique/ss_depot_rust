@@ -16,6 +16,9 @@ import {
 import { buildOrderReceiptDocument } from '../utils/orderPrintDocument.ts';
 import type { PrintableDocumentData } from '../../../components/documents/DocumentPrintModal.tsx';
 
+/** Étape de confirmation : figée, le wizard n'a que 4 étapes (1→3 puis confirmation). */
+export const CONFIRMATION_STEP = 4;
+
 export const EMPTY_ORDER_DRAFT: OrderDraftState = {
   customer_id: null,
   payment_method: 'cash',
@@ -167,7 +170,7 @@ export function useOrdersWizard() {
       const client =
         clientsQuery.data?.find((c) => c.id === detail.order.customer_id) ?? null;
       setReceiptDoc(buildOrderReceiptDocument(detail, client, null));
-      setStep(5);
+      setStep(CONFIRMATION_STEP);
     },
     onError: (err) => setError(err instanceof Error ? err.message : 'Erreur création commande.'),
   });
@@ -223,6 +226,7 @@ export function useOrdersWizard() {
     variantOptions,
     effectivePreview,
     isServerPreview: Boolean(validLineInputs.length > 0 && serverPreviewQuery.data),
+    validLineCount: validLineInputs.length,
     createMutation,
     actionMutation,
     startEditingDraft,
