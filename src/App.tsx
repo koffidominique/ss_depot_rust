@@ -1,7 +1,6 @@
 import { Component, Suspense, lazy, useEffect, type ErrorInfo, type ReactNode } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { MotionConfig } from 'motion/react';
 import { AppLayout } from './layouts/AppLayout.tsx';
 import { LoadingState } from './components/common/States.tsx';
 import { ApiError } from './services/api/ApiClient.ts';
@@ -18,7 +17,13 @@ const CommercialDocumentsPage = lazy(() =>
   import('./pages/CommercialDocumentsPage.tsx').then((m) => ({ default: m.CommercialDocumentsPage }))
 );
 const ClientsPage = lazy(() => import('./pages/ClientsPage.tsx').then((m) => ({ default: m.ClientsPage })));
+const ClientDetailPage = lazy(() =>
+  import('./pages/ClientDetailPage.tsx').then((m) => ({ default: m.ClientDetailPage }))
+);
 const DebtsPage = lazy(() => import('./pages/DebtsPage.tsx').then((m) => ({ default: m.DebtsPage })));
+const ProductDetailPage = lazy(() =>
+  import('./pages/ProductDetailPage.tsx').then((m) => ({ default: m.ProductDetailPage }))
+);
 const ProductsPage = lazy(() => import('./pages/ProductsPage.tsx').then((m) => ({ default: m.ProductsPage })));
 const StockPage = lazy(() => import('./pages/StockPage.tsx').then((m) => ({ default: m.StockPage })));
 const InventoryPage = lazy(() => import('./pages/InventoryPage.tsx').then((m) => ({ default: m.InventoryPage })));
@@ -111,7 +116,6 @@ export default function App() {
 
   return (
     <AppErrorBoundary>
-      <MotionConfig reducedMotion="user">
         <QueryClientProvider client={queryClient}>
           <BrowserRouter>
             <Suspense fallback={<RouteFallback />}>
@@ -124,8 +128,10 @@ export default function App() {
                   <Route path="/sales" element={<SalesHistoryPage />} />
                   <Route path="/commercial-documents" element={<CommercialDocumentsPage />} />
                   <Route path="/clients" element={<ClientsPage />} />
+                  <Route path="/clients/:id" element={<ClientDetailPage />} />
                   <Route path="/debts" element={<DebtsPage />} />
                   <Route path="/products" element={<ProductsPage />} />
+                  <Route path="/products/:id" element={<ProductDetailPage />} />
                   <Route path="/stock" element={<StockPage />} />
                   <Route path="/inventories" element={<InventoryPage />} />
                   <Route path="/consignments" element={<ConsignmentsPage />} />
@@ -142,7 +148,6 @@ export default function App() {
             </Suspense>
           </BrowserRouter>
         </QueryClientProvider>
-      </MotionConfig>
     </AppErrorBoundary>
   );
 }
