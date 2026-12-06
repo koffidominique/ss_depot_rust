@@ -98,7 +98,22 @@ export function DataTable<T>({
               table.getRowModel().rows.map((row) => (
                 <tr
                   key={row.id}
-                  onClick={onRowClick ? () => onRowClick(row.original) : undefined}
+                  onClick={
+                    onRowClick
+                      ? (event) => {
+                          // Un clic sur une action de ligne ne doit pas ouvrir la fiche :
+                          // les boutons gèrent leur propre comportement (modale, menu...).
+                          if (
+                            (event.target as HTMLElement).closest(
+                              'button, a, input, select, textarea, label, [data-row-click="stop"]'
+                            )
+                          ) {
+                            return;
+                          }
+                          onRowClick(row.original);
+                        }
+                      : undefined
+                  }
                   className={cn(
                     'border-b border-slate-100 transition-colors last:border-0 hover:bg-blue-50/40 dark:border-slate-800/70 dark:hover:bg-slate-800/60',
                     onRowClick ? 'cursor-pointer' : ''
