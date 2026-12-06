@@ -43,39 +43,41 @@ export function ProductStepIdentity({
 
   return (
     <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
-      <div className={hideName ? 'hidden' : 'sm:col-span-2'}>
-        <label
-          htmlFor={hideName ? 'product-name-hidden' : 'product-name'}
-          className="block text-xs font-medium text-[#182230] dark:text-slate-200"
-        >
-          Nom du produit *
-        </label>
-        <input
-          id={hideName ? 'product-name-hidden' : 'product-name'}
-          type="text"
-          aria-invalid={Boolean(form.formState.errors.name)}
-          {...form.register('name')}
-          placeholder="Ex : Bock Solibra 65cl ou Youki Cocktail 50cl"
-          className="mt-1 w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-sm"
-        />
-        {form.formState.errors.name && (
-          <p className="mt-1 text-[11px] text-[#DC4545]" role="alert">
-            {form.formState.errors.name.message}
-          </p>
-        )}
-        {duplicateMatch && (
-          <div
-            role="status"
-            className="mt-1.5 flex items-start gap-2 rounded-lg border border-amber-300 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/30 px-3 py-2 text-xs text-amber-900 dark:text-amber-200"
+      {!hideName && (
+        <div className="sm:col-span-2">
+          <label
+            htmlFor="product-name"
+            className="block text-xs font-medium text-[#182230] dark:text-slate-200"
           >
-            <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#D9901A]" />
-            <span>
-              Doublon détecté : « {duplicateMatch.name} » ({duplicateMatch.reference}) existe déjà
-              dans le catalogue.
-            </span>
-          </div>
-        )}
-      </div>
+            Nom du produit *
+          </label>
+          <input
+            id="product-name"
+            type="text"
+            aria-invalid={Boolean(form.formState.errors.name)}
+            {...form.register('name')}
+            placeholder="Ex : Bock Solibra 65cl ou Youki Cocktail 50cl"
+            className="mt-1 w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-sm"
+          />
+          {form.formState.errors.name && (
+            <p className="mt-1 text-[11px] text-[#DC4545]" role="alert">
+              {form.formState.errors.name.message}
+            </p>
+          )}
+          {duplicateMatch && (
+            <div
+              role="status"
+              className="mt-1.5 flex items-start gap-2 rounded-lg border border-amber-300 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/30 px-3 py-2 text-xs text-amber-900 dark:text-amber-200"
+            >
+              <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#D9901A]" />
+              <span>
+                Doublon détecté : « {duplicateMatch.name} » ({duplicateMatch.reference}) existe déjà
+                dans le catalogue.
+              </span>
+            </div>
+          )}
+        </div>
+      )}
 
       <Controller
         control={form.control}
