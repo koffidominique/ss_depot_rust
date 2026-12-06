@@ -60,7 +60,7 @@ export function CashPage() {
       : 0;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111A2E] p-5">
         <div>
           <div className="flex items-center gap-3">

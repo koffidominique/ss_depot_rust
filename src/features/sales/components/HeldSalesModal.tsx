@@ -28,7 +28,14 @@ export function HeldSalesModal({
     >
       <div className="mt-4 max-h-80 space-y-2.5 overflow-y-auto text-xs">
         {heldCarts.length === 0 ? (
-          <p className="py-6 text-center text-[#667085]">Aucun panier en attente.</p>
+          <div className="rounded-lg border border-dashed border-slate-300 px-4 py-8 text-center dark:border-slate-700">
+            <p className="text-xs font-medium text-[#182230] dark:text-slate-200">
+              Aucun panier en attente
+            </p>
+            <p className="mt-1 text-[11px] text-[#667085] dark:text-slate-400">
+              Mettez une vente de côté pour la reprendre plus tard, sans perdre le panier.
+            </p>
+          </div>
         ) : (
           heldCarts.map((ticket) => {
             const ticketCalc = calculateSaleCart(ticket.items, ticket.discountAmount);

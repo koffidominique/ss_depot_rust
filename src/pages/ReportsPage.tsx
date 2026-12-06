@@ -105,7 +105,7 @@ export function ReportsPage() {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       <div className="no-print flex flex-wrap items-end justify-between gap-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111A2E] p-4">
         <div className="flex flex-wrap items-end gap-3">
           <div>
@@ -192,7 +192,7 @@ export function ReportsPage() {
           })}
         </Tabs.List>
 
-        <Tabs.Content value="commercial" className="space-y-6">
+        <Tabs.Content value="commercial" className="space-y-5">
           <CommercialReportTab data={data} periodLabel={periodLabel} />
         </Tabs.Content>
 

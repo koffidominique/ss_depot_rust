@@ -217,7 +217,7 @@ export function CommercialDocumentsPage() {
     <header className="flex flex-wrap items-start justify-between gap-3">
       <div>
         <p className="text-xs font-semibold uppercase tracking-wide text-blue-600">Commerce · Traçabilité</p>
-        <h1 className="mt-1 font-display text-xl font-semibold">Registre des documents commerciaux</h1>
+        <h2 className="mt-1 font-display text-xl font-semibold">Registre des documents commerciaux</h2>
         <p className="mt-1 text-xs text-slate-500">Ventes clients et achats fournisseurs restent des flux distincts. Valider une vente n’émet jamais de bon fournisseur; les achats sont créés depuis le module Achats.</p>
       </div>
       <div className="flex gap-2">
