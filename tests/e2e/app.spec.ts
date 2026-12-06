@@ -24,7 +24,7 @@ async function loginWithPin(page: Page, pin: string, username?: string) {
   await enterPinDigits(page, pin);
   await page.getByRole('button', { name: 'Déverrouiller' }).click();
   await expect(page).toHaveURL(/\/$/);
-  await expect(page.getByRole('heading', { name: 'Tableau de bord', level: 1 })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Accueil', level: 1 })).toBeVisible();
 }
 
 test.describe('DEPOTPRO PREMIUM V3 — Scénarios E2E Interface & Métier', () => {
@@ -45,7 +45,7 @@ test.describe('DEPOTPRO PREMIUM V3 — Scénarios E2E Interface & Métier', () =
     await page.getByRole('button', { name: 'Enregistrer et accéder' }).click();
 
     await expect(page).toHaveURL(/\/$/);
-    await expect(page.getByRole('heading', { name: 'Tableau de bord', level: 1 })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Accueil', level: 1 })).toBeVisible();
 
     const themeToggle = page.getByRole('button', { name: /thème/i });
     await themeToggle.click();
@@ -61,7 +61,7 @@ test.describe('DEPOTPRO PREMIUM V3 — Scénarios E2E Interface & Métier', () =
     await loginWithPin(page, '123456');
 
     await page.goto('/cash');
-    await expect(page.getByRole('heading', { name: 'Session de caisse', level: 1 })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Caisse', level: 1 })).toBeVisible();
     await page.getByRole('button', { name: /Ouvrir une session de caisse/i }).click();
     const cashDialog = page.getByRole('dialog');
     await cashDialog.locator('input').first().fill('50000');
@@ -70,7 +70,7 @@ test.describe('DEPOTPRO PREMIUM V3 — Scénarios E2E Interface & Métier', () =
 
     await page.goto('/products');
     await expect(
-      page.getByRole('heading', { name: 'Catalogue produits & conditionnements', level: 1 })
+      page.getByRole('heading', { name: 'Produits', level: 1 })
     ).toBeVisible();
     await page.getByRole('button', { name: 'Nouveau produit' }).click();
     const prodModal = page.getByRole('dialog');
@@ -80,7 +80,7 @@ test.describe('DEPOTPRO PREMIUM V3 — Scénarios E2E Interface & Métier', () =
 
     await page.goto('/sales/new');
     await expect(
-      page.getByRole('heading', { name: 'Nouvelle vente (Point de vente)', level: 1 })
+      page.getByRole('heading', { name: 'Nouvelle vente', level: 1 })
     ).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Youki Cocktail 50cl' })).toBeVisible();
 
@@ -94,13 +94,13 @@ test.describe('DEPOTPRO PREMIUM V3 — Scénarios E2E Interface & Métier', () =
     await loginWithPin(page, '123456');
 
     const routeHeadings: Array<[string, string]> = [
-      ['/stock', 'Stocks & Mouvements'],
-      ['/inventories', 'Inventaires physiques'],
-      ['/consignments', 'Consignations & Emballages vides'],
-      ['/clients', 'Clients & Politiques de crédit'],
+      ['/stock', 'Stocks'],
+      ['/inventories', 'Inventaires'],
+      ['/consignments', 'Casiers & emballages'],
+      ['/clients', 'Clients'],
       ['/debts', 'Créances clients'],
       ['/suppliers', 'Fournisseurs'],
-      ['/purchases', 'Approvisionnements & Réceptions'],
+      ['/purchases', 'Approvisionnement'],
       ['/expenses', 'Dépenses'],
       ['/sales', 'Historique des ventes'],
     ];
@@ -111,14 +111,12 @@ test.describe('DEPOTPRO PREMIUM V3 — Scénarios E2E Interface & Métier', () =
     }
 
     await page.goto('/settings');
-    await expect(page.getByRole('heading', { name: 'Paramètres généraux', level: 1 })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Paramètres', level: 1 })).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Documents & numérotation' })).toBeVisible();
     await expect(page.getByRole('heading', { name: /Opérateurs & Rôles/i })).toBeVisible();
 
     await page.goto('/reports');
-    await expect(
-      page.getByRole('heading', { name: 'Rapports & Indicateurs financiers', level: 1 })
-    ).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Rapports', level: 1 })).toBeVisible();
     for (const tabLabel of [
       'Stock & Valorisation',
       'Caisse & Trésorerie',
@@ -142,7 +140,7 @@ test.describe('DEPOTPRO PREMIUM V3 — Scénarios E2E Interface & Métier', () =
 
     await page.goto('/backups');
     await expect(
-      page.getByRole('heading', { name: 'Sauvegardes & Restauration', level: 1 })
+      page.getByRole('heading', { name: 'Sauvegardes', level: 1 })
     ).toBeVisible();
 
     await page.getByRole('button', { name: 'Créer une sauvegarde maintenant' }).click();
@@ -178,7 +176,7 @@ test.describe('DEPOTPRO PREMIUM V3 — Scénarios E2E Interface & Métier', () =
 
     await page.goto('/products');
     await expect(
-      page.getByRole('heading', { name: 'Catalogue produits & conditionnements', level: 1 })
+      page.getByRole('heading', { name: 'Produits', level: 1 })
     ).toBeVisible();
     await assertNoHorizontalOverflow('desktop-products');
 
@@ -189,7 +187,7 @@ test.describe('DEPOTPRO PREMIUM V3 — Scénarios E2E Interface & Métier', () =
 
     await page.goto('/sales/new');
     await expect(
-      page.getByRole('heading', { name: 'Nouvelle vente (Point de vente)', level: 1 })
+      page.getByRole('heading', { name: 'Nouvelle vente', level: 1 })
     ).toBeVisible();
     await assertNoHorizontalOverflow('desktop-sales');
 
@@ -210,7 +208,7 @@ test.describe('DEPOTPRO PREMIUM V3 — Scénarios E2E Interface & Métier', () =
     // 2. Tablette 768x1024
     await page.setViewportSize({ width: 768, height: 1024 });
     await page.goto('/');
-    await expect(page.getByRole('heading', { name: 'Tableau de bord', level: 1 })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Accueil', level: 1 })).toBeVisible();
     await assertNoHorizontalOverflow('tablet-dashboard');
 
     await page.goto('/sales/new');
@@ -225,7 +223,7 @@ test.describe('DEPOTPRO PREMIUM V3 — Scénarios E2E Interface & Métier', () =
     await expect(page.getByRole('button', { name: 'Fermer le menu', exact: true })).toBeVisible();
     await page.locator('aside:visible').getByRole('link', { name: 'Clients', exact: true }).click();
     await expect(
-      page.getByRole('heading', { name: 'Clients & Politiques de crédit', level: 1 })
+      page.getByRole('heading', { name: 'Clients', level: 1 })
     ).toBeVisible();
     await assertNoHorizontalOverflow('mobile-clients');
 
@@ -280,7 +278,7 @@ test.describe('DEPOTPRO PREMIUM V3 — Scénarios E2E Interface & Métier', () =
 
     await page.goto('/orders');
     await expect(
-      page.getByRole('heading', { name: /Prise de commande clientèle/i, level: 1 })
+      page.getByRole('heading', { name: /Prise de commande clientèle/i, level: 2 })
     ).toBeVisible();
 
     // Étape 1 : création rapide client
@@ -297,21 +295,17 @@ test.describe('DEPOTPRO PREMIUM V3 — Scénarios E2E Interface & Métier', () =
     await variantSelects.nth(1).selectOption(String(drogbaVarId));
     await page.getByRole('button', { name: 'Suivant' }).click();
 
-    // Étape 3 : 1 seul casier physique 24x33cl alloué (1 000 FCFA)
+    // Étape 3 : casiers physiques alloués (1 000 FCFA) + récapitulatif CA vs Consigne
     await expect(page.getByText('Casier 24 × 33cl verre').first()).toBeVisible();
     await expect(page.getByText(/1[\s\u202f]*000\s*FCFA/).first()).toBeVisible();
-    await page.getByRole('button', { name: 'Suivant' }).click();
-
-    // Étape 4 : récapitulatif CA vs Consigne
     await expect(page.getByText(/9[\s\u202f]*600\s*FCFA/).first()).toBeVisible();
     await expect(page.getByText(/10[\s\u202f]*600\s*FCFA/).first()).toBeVisible();
     await page.getByPlaceholder('Zone / quartier / point de livraison...').fill('Plateau Rue 12');
     await page.getByRole('button', { name: 'Valider la commande' }).click();
 
-    // Étape 5 : brouillon -> modification -> confirmation -> livraison -> encaissement -> retour casier
+    // Étape 4 : brouillon -> modification -> confirmation -> livraison -> encaissement -> retour casier
     await expect(page.getByText(/Commande #ORD-.*\(DRAFT\)/)).toBeVisible();
     await page.getByRole('button', { name: 'Modifier brouillon' }).click();
-    await page.getByRole('button', { name: 'Suivant' }).click();
     await page.getByRole('button', { name: 'Suivant' }).click();
     await page.getByRole('button', { name: 'Mettre à jour le brouillon' }).click();
     await expect(page.getByText(/Commande #ORD-.*\(DRAFT\)/)).toBeVisible();
@@ -342,7 +336,7 @@ test.describe('DEPOTPRO PREMIUM V3 — Scénarios E2E Interface & Métier', () =
 
     await page.goto('/products');
     await expect(
-      page.getByRole('heading', { name: 'Catalogue produits & conditionnements', level: 1 })
+      page.getByRole('heading', { name: 'Produits', level: 1 })
     ).toBeVisible();
 
     // 1. Ouverture catalogue brasseries (60 produits : 30 SOLIBRA + 30 BRASSIVOIRE)
@@ -372,6 +366,16 @@ test.describe('DEPOTPRO PREMIUM V3 — Scénarios E2E Interface & Métier', () =
     await expect(
       page.locator('tbody').getByText('Vin Valpierre Rouge 75cl', { exact: true })
     ).toBeVisible();
+
+    // 1.b Fiche produit dédiée : le nom ouvre /products/:id et affiche les trois prix distincts
+    await page.locator('tbody').getByText('Vin Valpierre Rouge 75cl', { exact: true }).click();
+    await expect(page).toHaveURL(/\/products\/\d+$/);
+    await expect(page.getByRole('heading', { name: 'Fiche produit', level: 1 })).toBeVisible();
+    await expect(page.getByText('Prix d’achat fournisseur', { exact: true }).first()).toBeVisible();
+    await expect(page.getByText('Coût moyen pondéré (CUMP)', { exact: true })).toBeVisible();
+    await expect(page.getByText('Prix de vente client', { exact: true }).first()).toBeVisible();
+    await page.getByRole('link', { name: /Retour au catalogue/i }).click();
+    await expect(page.getByRole('heading', { name: 'Produits', level: 1 })).toBeVisible();
 
     // 2. Détection d'un doublon en direct dans la modale Nouveau produit + vérification API 409
     await page.getByRole('button', { name: 'Nouveau produit', exact: true }).click();

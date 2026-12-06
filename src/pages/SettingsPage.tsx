@@ -68,7 +68,7 @@ export function SettingsPage() {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       {data.settings.setup_completed === 0 && (
         <div className="rounded-xl border border-blue-200 dark:border-blue-900/50 bg-blue-50/70 dark:bg-blue-950/30 px-4 py-3 text-xs font-medium text-[#182230] dark:text-slate-100">
           Première configuration : renseignez le nom commercial et les coordonnées de votre dépôt

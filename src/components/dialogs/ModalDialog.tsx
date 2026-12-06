@@ -1,9 +1,7 @@
 import type { ReactNode } from 'react';
 import * as Dialog from '@radix-ui/react-dialog';
-import { motion } from 'motion/react';
 import { X } from 'lucide-react';
 import { FormTipsButton } from '../common/FormTipsButton.tsx';
-import { DP_SPRING_SNAPPY } from '../motion/MotionPrimitives.tsx';
 import { cn } from '../../utils/format.ts';
 
 interface ModalDialogProps {
@@ -42,14 +40,7 @@ export function ModalDialog({
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Portal>
-        <Dialog.Overlay asChild>
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 0.16 }}
-            className="fixed inset-0 z-50 bg-slate-950/50 backdrop-blur-[2px]"
-          />
-        </Dialog.Overlay>
+        <Dialog.Overlay className="dp-overlay-in fixed inset-0 z-50 bg-slate-950/50 backdrop-blur-[2px]" />
         <Dialog.Content
           aria-describedby={description ? undefined : undefined}
           className={cn(
@@ -57,12 +48,9 @@ export function ModalDialog({
             maxWidthClass
           )}
         >
-          <motion.div
-            initial={{ opacity: 0, scale: 0.96, y: 10 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            transition={DP_SPRING_SNAPPY}
+          <div
             className={cn(
-              'rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111A2E] p-6 dp-modal-surface',
+              'dp-modal-in rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111A2E] p-6 dp-modal-surface',
               scrollable ? 'max-h-[90vh] overflow-y-auto' : ''
             )}
           >
@@ -109,7 +97,7 @@ export function ModalDialog({
             {children}
 
             {footer && <div className="mt-6 flex justify-end gap-3">{footer}</div>}
-          </motion.div>
+          </div>
         </Dialog.Content>
       </Dialog.Portal>
     </Dialog.Root>

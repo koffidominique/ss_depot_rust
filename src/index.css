@@ -46,6 +46,86 @@
   }
 }
 
+/* ============================================================================
+ * Accessibilité transverse (refonte UX)
+ * - Anneau de focus clavier cohérent sur toutes les surfaces interactives
+ * - Cibles tactiles minimales sur petits écrans
+ * - Respect de la préférence « mouvement réduit »
+ * ============================================================================ */
+
+@layer base {
+  :where(button, [role='button'], a, summary, [tabindex]):focus-visible {
+    outline: 2px solid var(--dp-blue);
+    outline-offset: 2px;
+    border-radius: 0.5rem;
+  }
+
+  ::selection {
+    background-color: color-mix(in srgb, var(--dp-blue) 22%, transparent);
+  }
+}
+
+@media (max-width: 640px) {
+  /* Boutons icône isolés : zone tactile confortable sans changer le rendu desktop */
+  .dp-tap {
+    min-height: 2.75rem;
+    min-width: 2.75rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Transitions de chrome (remplacement des animations superflues) */
+.dp-page {
+  animation: dp-fade-in 0.16s ease-out;
+}
+
+.dp-collapse {
+  overflow: hidden;
+  animation: dp-collapse-in 0.18s ease-out;
+}
+
+.dp-overlay-in {
+  animation: dp-fade-in 0.18s ease-out;
+}
+
+.dp-drawer-in {
+  animation: dp-slide-in 0.22s ease-out;
+}
+
+.dp-modal-in {
+  animation: dp-modal-in 0.16s ease-out;
+}
+
+@keyframes dp-modal-in {
+  from { opacity: 0; transform: translateY(8px) scale(0.985); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes dp-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes dp-collapse-in {
+  from { opacity: 0; transform: translateY(-2px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes dp-slide-in {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(0); }
+}
+
 @keyframes shake {
   0%, 100% { transform: translateX(0); }
   10%, 30%, 50%, 70%, 90% { transform: translateX(-4px); }

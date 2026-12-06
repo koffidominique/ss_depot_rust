@@ -5,7 +5,7 @@ import { ModalDialog } from '../../../components/dialogs/ModalDialog.tsx';
 import { MoneyInput } from '../../../components/common/MoneyInput.tsx';
 import { QuantityInput } from '../../../components/common/QuantityInput.tsx';
 import type { Product, PurchaseOrder, Supplier } from '../../../types/erp.ts';
-import { packagingContentsLabel } from '../../../utils/format.ts';
+import { formatFcfa, packagingContentsLabel } from '../../../utils/format.ts';
 
 interface PoLineInput {
   product_id: number;
@@ -78,6 +78,10 @@ function PurchaseOrderFormBody({
     products.find((product) => product.id === line.product_id),
   ));
   const hasPackagingErrors = packagingPreviews.some((preview) => Boolean(preview.error));
+  const estimatedTotal = poLines.reduce((sum, line) => {
+    const quantity = Number(line.quantity);
+    return sum + (Number.isFinite(quantity) ? quantity * line.unit_price : 0);
+  }, 0);
 
   const addLine = () => {
     const firstProd = products[0];
@@ -112,8 +116,13 @@ function PurchaseOrderFormBody({
           </select>
         </div>
 
-        <div className="flex items-center justify-between">
-          <span className="text-xs font-semibold">Lignes de commande</span>
+        <div className="flex items-center justify-between gap-3">
+          <div>
+            <span className="text-xs font-semibold">Produits commandés</span>
+            <p className="text-[11px] text-[#667085] dark:text-slate-400">
+              Quantités dans le conditionnement choisi. Les emballages vides compatibles sont calculés automatiquement.
+            </p>
+          </div>
           <button
             type="button"
             onClick={addLine}
@@ -124,6 +133,12 @@ function PurchaseOrderFormBody({
           </button>
         </div>
 
+        {poLines.length === 0 && (
+          <div className="rounded-lg border border-dashed border-slate-300 px-4 py-6 text-center text-xs text-[#667085] dark:border-slate-700 dark:text-slate-400">
+            Ajoutez les produits et quantités à commander. Les emballages vides compatibles sont calculés par ligne.
+          </div>
+        )}
+
         {poLines.map((line, idx) => {
           const prod = products.find((p) => p.id === line.product_id);
           const selectedPackaging = prod?.packagings.find((pk) => pk.id === line.packaging_id);
@@ -131,9 +146,9 @@ function PurchaseOrderFormBody({
           return (
             <div
               key={idx}
-              className="grid grid-cols-12 items-end gap-2 rounded-lg border border-slate-200 dark:border-slate-800 p-3"
+              className="grid grid-cols-1 gap-2 rounded-lg border border-slate-200 p-3 dark:border-slate-800 sm:grid-cols-12 sm:items-end"
             >
-              <div className="col-span-4">
+              <div className="sm:col-span-4">
                 <label className="block text-[11px] text-[#667085]">Produit</label>
                 <select
                   value={line.product_id}
@@ -163,7 +178,7 @@ function PurchaseOrderFormBody({
                   ))}
                 </select>
               </div>
-              <div className="col-span-3">
+              <div className="sm:col-span-3">
                 <label className="block text-[11px] text-[#667085]">Conditionnement</label>
                 <select
                   value={line.packaging_id}
@@ -196,7 +211,7 @@ function PurchaseOrderFormBody({
                   </p>
                 )}
               </div>
-              <div className="col-span-2">
+              <div className="sm:col-span-2">
                 <QuantityInput
                   label="Qté"
                   value={line.quantity}
@@ -207,7 +222,7 @@ function PurchaseOrderFormBody({
                   }
                 />
               </div>
-              <div className="col-span-2">
+              <div className="sm:col-span-2">
                 <MoneyInput
                   label="PU achat"
                   value={line.unit_price}
@@ -218,16 +233,17 @@ function PurchaseOrderFormBody({
                   }
                 />
               </div>
-              <div className="col-span-1 flex justify-end pb-2">
+              <div className="sm:col-span-1 flex justify-end pb-2">
                 <button
                   type="button"
+                  aria-label="Retirer cet article de la commande"
                   onClick={() => setPoLines((prev) => prev.filter((_, i) => i !== idx))}
-                  className="text-slate-400 hover:text-[#DC4545]"
+                  className="rounded-lg p-1.5 text-slate-400 hover:bg-rose-50 hover:text-[#DC4545] dark:hover:bg-rose-950/30"
                 >
                   <Trash2 className="h-4 w-4" />
                 </button>
               </div>
-              <div className={`col-span-12 rounded-md px-3 py-2 text-[11px] ${packagingPreview.error ? 'bg-rose-50 text-rose-700 dark:bg-rose-950/30 dark:text-rose-300' : 'bg-slate-50 text-slate-600 dark:bg-slate-900/70 dark:text-slate-300'}`}>
+              <div className={`sm:col-span-12 rounded-md px-3 py-2 text-[11px] ${packagingPreview.error ? 'bg-rose-50 text-rose-700 dark:bg-rose-950/30 dark:text-rose-300' : 'bg-slate-50 text-slate-600 dark:bg-slate-900/70 dark:text-slate-300'}`}>
                 {packagingPreview.error ? (
                   <span role="alert">{packagingPreview.error}</span>
                 ) : packagingPreview.items.length > 0 ? (
@@ -241,7 +257,14 @@ function PurchaseOrderFormBody({
         })}
       </div>
 
-      <div className="mt-6 flex justify-end gap-3">
+      <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 pt-4 dark:border-slate-800">
+        <div className="text-xs">
+          <span className="text-[#667085] dark:text-slate-400">Montant estimé hors réception : </span>
+          <strong className="font-mono-num text-sm text-[#182230] dark:text-slate-100">
+            {formatFcfa(estimatedTotal)}
+          </strong>
+        </div>
+        <div className="flex justify-end gap-3">
         <Dialog.Close asChild>
           <button
             type="button"
@@ -258,6 +281,7 @@ function PurchaseOrderFormBody({
         >
           {correctionTarget ? 'Corriger et resoumettre à l’Owner' : 'Valider la commande'}
         </button>
+        </div>
       </div>
     </>
   );

@@ -11,6 +11,8 @@ interface OrderStepConfirmProps {
   onDeliver: () => void;
   onInvoice: () => void;
   onPayFull: () => void;
+  /** Encaisse d'abord le solde, puis facture : une facture sans créance autorisée échoue. */
+  onSettleAndInvoice: () => void;
   onCancel: () => void;
   onEditDraft: () => void;
   onReturnCrate: (assetId: number) => void;
@@ -28,6 +30,7 @@ export function OrderStepConfirm({
   onDeliver,
   onInvoice,
   onPayFull,
+  onSettleAndInvoice,
   onCancel,
   onEditDraft,
   onReturnCrate,
@@ -37,6 +40,12 @@ export function OrderStepConfirm({
 }: OrderStepConfirmProps) {
   const { order, lines, allocations } = orderDetail;
   const remainingToPay = Math.max(0, order.total_to_collect_xof - order.paid_xof);
+  /**
+   * Une commande livrée puis encaissée doit ensuite être facturée pour atteindre
+   * « paid ». L'encaissement vient en premier : facturer d'abord créerait une
+   * créance, refusée pour un client sans autorisation de crédit.
+   */
+  const settleThenInvoice = order.status === 'delivered';
 
   return (
     <div className="space-y-4">
@@ -116,7 +125,7 @@ export function OrderStepConfirm({
           <button
             type="button"
             disabled={isBusy}
-            onClick={onPayFull}
+            onClick={settleThenInvoice ? onSettleAndInvoice : onPayFull}
             className="rounded-lg bg-slate-900 dark:bg-slate-100 dark:text-slate-900 px-3 py-2 text-xs font-semibold text-white disabled:opacity-40"
           >
             Encaisser solde ({formatFcfa(remainingToPay)})

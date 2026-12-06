@@ -52,7 +52,7 @@ export function SaleDetailModal({
                     <Printer className="h-3.5 w-3.5" />
                     Facture / Reçu
                   </button>
-                  <Dialog.Close className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">
+                  <Dialog.Close aria-label="Fermer le détail de la vente" className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">
                     <X className="h-4 w-4" />
                   </Dialog.Close>
                 </div>

@@ -1,14 +1,6 @@
 import type { RefObject } from 'react';
-import { motion } from 'motion/react';
 import { Package, Plus } from 'lucide-react';
 import { SearchInput } from '../../../components/forms/SearchInput.tsx';
-import {
-  DP_BUTTON_HOVER,
-  DP_BUTTON_TAP,
-  DP_SPRING_SNAPPY,
-  MotionStaggerGrid,
-  MotionStaggerItem,
-} from '../../../components/motion/MotionPrimitives.tsx';
 import { formatFcfa, formatQty } from '../../../utils/format.ts';
 import type {
   PriceTier,
@@ -87,7 +79,7 @@ export function PosCatalogPanel({
         </div>
       </div>
 
-      <MotionStaggerGrid className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         {products.map((prod) => {
           const activePkgs = prod.packagings.filter(
             (pk) =>
@@ -107,10 +99,9 @@ export function PosCatalogPanel({
           );
 
           return (
-            <MotionStaggerItem
+            <div
               key={prod.id}
-              interactive
-              className="flex flex-col justify-between rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111A2E] dp-surface-interactive p-4"
+              className="flex flex-col justify-between rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111A2E] dp-surface p-4"
             >
               <div>
                 <div className="flex items-start justify-between gap-2.5">
@@ -165,12 +156,9 @@ export function PosCatalogPanel({
                       ? compDep
                       : (pk.bottle_deposit_amount ?? 0) + (pk.package_deposit_amount ?? 0);
                   return (
-                    <motion.button
+                    <button
                       key={pk.id}
                       type="button"
-                      whileHover={DP_BUTTON_HOVER}
-                      whileTap={DP_BUTTON_TAP}
-                      transition={DP_SPRING_SNAPPY}
                       onClick={() => onAddPackaging(prod, pk)}
                       className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 px-2.5 py-1.5 text-xs font-medium text-[#182230] dark:text-slate-200 hover:border-[#2563EB] hover:text-[#2563EB] hover:shadow-sm transition-colors"
                     >
@@ -184,19 +172,16 @@ export function PosCatalogPanel({
                           +{formatFcfa(depAmt)}
                         </span>
                       )}
-                    </motion.button>
+                    </button>
                   );
                 })}
                 {onAddSalesUnit &&
                   activeUnits.map((unit) => {
                     const depAmt = unit.bottle_deposit_amount + unit.crate_deposit_amount;
                     return (
-                      <motion.button
+                      <button
                         key={`su-${unit.id}`}
                         type="button"
-                        whileHover={DP_BUTTON_HOVER}
-                        whileTap={DP_BUTTON_TAP}
-                        transition={DP_SPRING_SNAPPY}
                         onClick={() => onAddSalesUnit(prod, unit)}
                         className="inline-flex items-center gap-1.5 rounded-lg border border-blue-200 dark:border-blue-800 bg-blue-50/70 dark:bg-blue-950/30 px-2.5 py-1.5 text-xs font-medium text-[#2563EB] hover:bg-blue-100 transition-colors"
                       >
@@ -210,14 +195,14 @@ export function PosCatalogPanel({
                             +{formatFcfa(depAmt)}
                           </span>
                         )}
-                      </motion.button>
+                      </button>
                     );
                   })}
               </div>
-            </MotionStaggerItem>
+            </div>
           );
         })}
-      </MotionStaggerGrid>
+      </div>
     </div>
   );
 }

@@ -13,6 +13,10 @@ export interface MonthlyDayRow {
   count: number;
 }
 
+function todayIso(): string {
+  return new Date().toISOString().slice(0, 10);
+}
+
 export function useDashboardData() {
   const qc = useQueryClient();
 
@@ -32,6 +36,8 @@ export function useDashboardData() {
     };
   }, []);
 
+  const today = todayIso();
+
   const dashboardQuery = useQuery({
     queryKey: ['dashboard'],
     queryFn: () => apiClient.getDashboard(),
@@ -48,6 +54,40 @@ export function useDashboardData() {
   const monthlyReportQuery = useQuery({
     queryKey: ['reports', 'current-month', monthFrom, monthTo],
     queryFn: () => apiClient.getReports(monthFrom, monthTo),
+  });
+
+  /**
+   * Ventes et encaissements du jour — mêmes données que l'écran Rapports.
+   * La permission ReportsRead n'est pas accordée à tous les rôles (caissier) :
+   * on retombe alors sur l'historique des ventes, seule source autorisée.
+   */
+  const todayReportQuery = useQuery({
+    queryKey: ['reports', 'today', today],
+    queryFn: () => apiClient.getReports(today, today),
+    retry: false,
+  });
+
+  const todaySalesFallbackQuery = useQuery({
+    queryKey: ['sales', 'today-fallback', today],
+    queryFn: () => apiClient.listSales({ page: 1, pageSize: 100 }),
+    enabled: todayReportQuery.isError,
+  });
+
+  const clientsQuery = useQuery({
+    queryKey: ['clients', 'count'],
+    queryFn: () => apiClient.listClients(),
+    select: (clients) => clients.length,
+  });
+
+  const productsCountQuery = useQuery({
+    queryKey: ['products', 'count'],
+    queryFn: () => apiClient.listProducts({ page: 1, pageSize: 1 }),
+    select: (page) => page.total,
+  });
+
+  const consignmentsQuery = useQuery({
+    queryKey: ['consignments', 'dashboard'],
+    queryFn: () => apiClient.getConsignmentsOverview(),
   });
 
   const onboardingMutation = useMutation({
@@ -92,6 +132,59 @@ export function useDashboardData() {
     return rows;
   }, [monthlyReportQuery.data, daysInMonth, yearMonth]);
 
+  const todaySnapshot = useMemo(() => {
+    if (todayReportQuery.data?.commercial) {
+      const commercial = todayReportQuery.data.commercial;
+      return {
+        count: commercial.count ?? 0,
+        revenue: commercial.merchandise_revenue ?? 0,
+        collected: commercial.paid_amount ?? 0,
+      };
+    }
+    const sales = todaySalesFallbackQuery.data?.items ?? [];
+    let revenue = 0;
+    let collected = 0;
+    let count = 0;
+    for (const sale of sales) {
+      if (!sale.created_at?.startsWith(today)) continue;
+      if (sale.status === 'cancelled') continue;
+      count += 1;
+      revenue += sale.total_merchandise ?? 0;
+      collected += sale.paid_amount ?? 0;
+    }
+    return { count, revenue, collected };
+  }, [todayReportQuery.data, todaySalesFallbackQuery.data, today]);
+
+  const packagingSnapshot = useMemo(() => {
+    const balances = (consignmentsQuery.data?.clientBalances ?? []) as unknown as Array<{
+      packaging_name: string;
+      packaging_code: string;
+      balance_pieces: number;
+    }>;
+    const byType = new Map<string, { name: string; code: string; pieces: number }>();
+    let pendingCrates = 0;
+    for (const balance of balances) {
+      pendingCrates += balance.balance_pieces;
+      const key = balance.packaging_code;
+      const current = byType.get(key);
+      if (current) {
+        current.pieces += balance.balance_pieces;
+      } else {
+        byType.set(key, {
+          name: balance.packaging_name,
+          code: balance.packaging_code,
+          pieces: balance.balance_pieces,
+        });
+      }
+    }
+    return {
+      pendingCrates,
+      cratesByType: Array.from(byType.values())
+        .filter((entry) => entry.pieces > 0)
+        .sort((a, b) => b.pieces - a.pieces),
+    };
+  }, [consignmentsQuery.data]);
+
   return {
     monthLabel,
     daysInMonth,
@@ -99,6 +192,11 @@ export function useDashboardData() {
     settingsQuery,
     monthlyReportQuery,
     monthlyDailyRows,
+    todayReportQuery,
+    todaySnapshot,
+    clientsCount: clientsQuery.data ?? 0,
+    productsCount: productsCountQuery.data ?? 0,
+    packagingSnapshot,
     onboardingMutation,
   };
 }

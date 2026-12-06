@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import * as Dialog from '@radix-ui/react-dialog';
 import { Archive, Trash2 } from 'lucide-react';
 import { useForm } from 'react-hook-form';
@@ -31,6 +32,7 @@ import {
 import { ProductsToolbar } from '../features/products/components/ProductsToolbar.tsx';
 import { ProductsTable } from '../features/products/components/ProductsTable.tsx';
 import { ProductFormModal } from '../features/products/components/ProductFormModal.tsx';
+import { ProductPricesModal } from '../features/products/components/ProductPricesModal.tsx';
 import { PackagingModal } from '../features/products/components/PackagingModal.tsx';
 import { ImportCsvModal } from '../features/products/components/ImportCsvModal.tsx';
 import { CategoryModal } from '../features/products/components/CategoryModal.tsx';
@@ -41,6 +43,11 @@ import { CatalogPresetsModal } from '../features/products/components/CatalogPres
  * ============================================================================ */
 
 export function ProductsPage() {
+  const navigate = useNavigate();
+  const location = useLocation();
+  const [routeInfo, setRouteInfo] = useState<string | null>(
+    (location.state as { info?: string } | null)?.info ?? null
+  );
   const currentUser = useUiStore((s) => s.currentUser);
   const isOwner = currentUser?.role === 'owner';
 
@@ -55,6 +62,7 @@ export function ProductsPage() {
   const [catOpen, setCatOpen] = useState(false);
   const [editingProduct, setEditingProduct] = useState<Product | null>(null);
   const [pkgProduct, setPkgProduct] = useState<Product | null>(null);
+  const [priceTarget, setPriceTarget] = useState<Product | null>(null);
   const [pkgState, setPkgState] = useState<PackagingFormState>(INITIAL_PACKAGING_STATE);
   const [csvOpen, setCsvOpen] = useState(false);
   const [csvText, setCsvText] = useState('');
@@ -107,6 +115,7 @@ export function ProductsPage() {
     importCsvMutation,
     deleteProductMutation,
     applyPresetsMutation,
+    updatePricesMutation,
   } = useProductMutations({
     onSavedProduct: () => {
       setCreateOpen(false);
@@ -121,6 +130,11 @@ export function ProductsPage() {
       setFeedback(isUpdate ? 'Conditionnement mis à jour.' : 'Conditionnement enregistré.');
     },
     onArchivedProduct: () => setFeedback('Statut du produit mis à jour.'),
+    onPricesUpdated: () => {
+      setPriceTarget(null);
+      setFormError(null);
+      setFeedback('Prix du produit mis à jour.');
+    },
     onDeletedProduct: (res) => {
       setDeleteTarget(null);
       setDeleteError(null);
@@ -200,8 +214,15 @@ export function ProductsPage() {
   /* --- 5. Rendu --- */
   return (
     <div className="space-y-5">
-      {feedback && (
-        <InlineAlert variant="success" message={feedback} onDismiss={() => setFeedback(null)} />
+      {(feedback || routeInfo) && (
+        <InlineAlert
+          variant="success"
+          message={feedback ?? routeInfo ?? ''}
+          onDismiss={() => {
+            setFeedback(null);
+            setRouteInfo(null);
+          }}
+        />
       )}
 
       <ProductsToolbar
@@ -252,7 +273,12 @@ export function ProductsPage() {
           total={data.total}
           onPageChange={setPage}
           onEdit={openEditModal}
+          onOpenDetail={(prod) => navigate(`/products/${prod.id}`)}
           onManagePackagings={openPackagingModal}
+          onEditPrices={(prod) => {
+            setFormError(null);
+            setPriceTarget(prod);
+          }}
           onToggleArchive={(prod) => archiveMutation.mutate(prod)}
           canDelete={isOwner}
           onDelete={(prod) => {
@@ -261,6 +287,20 @@ export function ProductsPage() {
           }}
         />
       )}
+
+      <ProductPricesModal
+        product={priceTarget}
+        error={formError}
+        isPending={updatePricesMutation.isPending}
+        onClose={() => {
+          setPriceTarget(null);
+          setFormError(null);
+        }}
+        onSubmit={({ purchasePrice, retailPrice }) => {
+          if (!priceTarget) return;
+          updatePricesMutation.mutate({ product: priceTarget, purchasePrice, retailPrice });
+        }}
+      />
 
       <ProductFormModal
         open={createOpen}

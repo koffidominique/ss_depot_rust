@@ -5,9 +5,12 @@ import type { ProductFormValues } from '../utils/productSchemas.ts';
 
 export function ProductStepUnitsAndPricing({
   form,
+  showCorePrices = true,
 }: {
   form: UseFormReturn<ProductFormValues>;
   isEditing?: boolean;
+  /** Les prix d'achat / de vente peuvent déjà figurer parmi les champs essentiels. */
+  showCorePrices?: boolean;
 }) {
   const purchase = form.watch('purchase_price') || 0;
   const retail = form.watch('retail_price') || 0;
@@ -20,30 +23,34 @@ export function ProductStepUnitsAndPricing({
 
   return (
     <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
-      <Controller
-        control={form.control}
-        name="purchase_price"
-        render={({ field, fieldState }) => (
-          <MoneyInput
-            label={`Prix d'achat fournisseur (${pkgName}, FCFA)`}
-            value={field.value}
-            onChange={field.onChange}
-            error={fieldState.error?.message}
+      {showCorePrices && (
+        <>
+          <Controller
+            control={form.control}
+            name="purchase_price"
+            render={({ field, fieldState }) => (
+              <MoneyInput
+                label={`Prix d'achat fournisseur (${pkgName}, FCFA)`}
+                value={field.value}
+                onChange={field.onChange}
+                error={fieldState.error?.message}
+              />
+            )}
           />
-        )}
-      />
-      <Controller
-        control={form.control}
-        name="retail_price"
-        render={({ field, fieldState }) => (
-          <MoneyInput
-            label={`Prix de vente ${pkgName} (FCFA)`}
-            value={field.value}
-            onChange={field.onChange}
-            error={fieldState.error?.message}
+          <Controller
+            control={form.control}
+            name="retail_price"
+            render={({ field, fieldState }) => (
+              <MoneyInput
+                label={`Prix de vente ${pkgName} (FCFA)`}
+                value={field.value}
+                onChange={field.onChange}
+                error={fieldState.error?.message}
+              />
+            )}
           />
-        )}
-      />
+        </>
+      )}
       <Controller
         control={form.control}
         name="wholesale_price"

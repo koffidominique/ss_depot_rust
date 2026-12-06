@@ -55,14 +55,14 @@ export function SuppliersPage() {
   const { data: suppliers, isLoading, error, refetch } = suppliersQuery;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <SearchInput
           value={search}
           onChange={setSearch}
           placeholder="Rechercher un fournisseur..."
           ariaLabel="Rechercher un fournisseur"
-          className="w-72"
+          className="w-full sm:w-72"
         />
         <button
           type="button"

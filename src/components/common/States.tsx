@@ -1,7 +1,5 @@
 import type { ReactNode } from 'react';
-import { motion } from 'motion/react';
 import { AlertCircle, Inbox, RefreshCw } from 'lucide-react';
-import { DP_BUTTON_HOVER, DP_BUTTON_TAP, DP_EASE, DP_SPRING_SNAPPY } from '../motion/MotionPrimitives.tsx';
 import { cn } from '../../utils/format.ts';
 
 export function EmptyState({
@@ -16,12 +14,9 @@ export function EmptyState({
   className?: string;
 }) {
   return (
-    <motion.div
-      initial={{ opacity: 0, scale: 0.98 }}
-      animate={{ opacity: 1, scale: 1 }}
-      transition={{ duration: 0.22, ease: DP_EASE }}
+    <div
       className={cn(
-        'flex flex-col items-center justify-center rounded-xl border border-dashed border-slate-300 dark:border-slate-700 bg-white dark:bg-[#111A2E] dp-surface px-6 py-12 text-center',
+        'flex flex-col items-center justify-center rounded-xl border border-dashed border-slate-300 bg-white px-6 py-12 text-center dark:border-slate-700 dark:bg-[#111A2E]',
         className
       )}
     >
@@ -31,17 +26,16 @@ export function EmptyState({
       </h3>
       <p className="mt-1 max-w-md text-xs text-[#667085] dark:text-slate-400">{description}</p>
       {action && <div className="mt-4">{action}</div>}
-    </motion.div>
+    </div>
   );
 }
 
 export function LoadingState({ rows = 5 }: { rows?: number }) {
   return (
-    <motion.div
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      transition={{ duration: 0.16 }}
-      className="space-y-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111A2E] dp-surface p-4"
+    <div
+      role="status"
+      aria-label="Chargement en cours"
+      className="space-y-2.5 rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-[#111A2E]"
     >
       {Array.from({ length: rows }).map((_, i) => (
         <div
@@ -49,7 +43,7 @@ export function LoadingState({ rows = 5 }: { rows?: number }) {
           className="h-10 w-full animate-pulse rounded-lg bg-slate-100 dark:bg-slate-800/70"
         />
       ))}
-    </motion.div>
+    </div>
   );
 }
 
@@ -61,11 +55,9 @@ export function ErrorState({
   onRetry?: () => void;
 }) {
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 6 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.22, ease: DP_EASE }}
-      className="flex flex-col items-center justify-center rounded-xl border border-rose-200 dark:border-rose-900/50 bg-rose-50/40 dark:bg-rose-950/20 dp-surface px-6 py-10 text-center"
+    <div
+      role="alert"
+      className="flex flex-col items-center justify-center rounded-xl border border-rose-200 bg-rose-50/40 px-6 py-10 text-center dark:border-rose-900/50 dark:bg-rose-950/20"
     >
       <AlertCircle className="h-8 w-8 text-[#DC4545]" aria-hidden="true" />
       <h3 className="mt-3 font-display text-sm font-semibold text-[#182230] dark:text-slate-100">
@@ -73,18 +65,15 @@ export function ErrorState({
       </h3>
       <p className="mt-1 max-w-md text-xs text-[#667085] dark:text-slate-400">{message}</p>
       {onRetry && (
-        <motion.button
+        <button
           type="button"
-          whileHover={DP_BUTTON_HOVER}
-          whileTap={DP_BUTTON_TAP}
-          transition={DP_SPRING_SNAPPY}
           onClick={onRetry}
-          className="mt-4 inline-flex items-center gap-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-4 py-2 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors whitespace-nowrap shrink-0 shadow-xs"
+          className="mt-4 inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-lg border border-slate-300 bg-white px-4 py-2 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
         >
           <RefreshCw className="h-3.5 w-3.5" />
           Réessayer
-        </motion.button>
+        </button>
       )}
-    </motion.div>
+    </div>
   );
 }

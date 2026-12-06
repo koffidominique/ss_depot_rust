@@ -93,8 +93,14 @@ export function SalesHistoryPage() {
 
   const openDetail = async (id: number) => {
     setActionError(null);
-    const detail = await apiClient.getSaleDetail(id);
-    setSelectedSale(detail);
+    try {
+      const detail = await apiClient.getSaleDetail(id);
+      setSelectedSale(detail);
+    } catch (err) {
+      setActionError(
+        err instanceof Error ? err.message : 'Impossible de charger le détail de cette vente.'
+      );
+    }
   };
 
   const { data, isLoading, error, refetch } = salesQuery;
@@ -111,7 +117,7 @@ export function SalesHistoryPage() {
             }}
             placeholder="Référence vente ou client..."
             ariaLabel="Rechercher une vente"
-            className="w-72"
+            className="w-full sm:w-72"
           />
           <select
             aria-label="Statut ventes"

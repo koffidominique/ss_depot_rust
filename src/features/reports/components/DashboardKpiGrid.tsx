@@ -1,26 +1,94 @@
 import { Link } from 'react-router-dom';
-import { motion } from 'motion/react';
 import {
   AlertTriangle,
-  Landmark,
-  Receipt,
-  ShoppingBag,
-  TrendingUp,
-  Truck,
+  PackageOpen,
+  ShoppingCart,
   Users,
   Wallet,
 } from 'lucide-react';
-import { MetricCard } from '../../../components/common/MetricCard.tsx';
-import {
-  DP_EASE,
-  MotionStaggerGrid,
-} from '../../../components/motion/MotionPrimitives.tsx';
 import type { DashboardData } from '../../../types/erp.ts';
 import { formatFcfa } from '../../../utils/format.ts';
+import { cn } from '../../../utils/format.ts';
 
 /* ============================================================================
- * Bandeau d'alertes d'échéances & grille de KPI du tableau de bord
+ * Accueil — indicateurs essentiels du gérant
+ * ----------------------------------------------------------------------------
+ * 7 cartes : ventes du jour, encaissements, créances, clients, produits,
+ * alertes de stock, casiers à récupérer. Les échéances en retard restent
+ * signalées en bandeau au-dessus.
  * ============================================================================ */
+
+export interface TodaySnapshot {
+  count: number;
+  revenue: number;
+  collected: number;
+}
+
+export interface ClientPackagingSnapshot {
+  clientsCount: number;
+  productsCount: number;
+  pendingCrates: number;
+  cratesByType: Array<{ name: string; code: string; pieces: number }>;
+}
+
+interface AccueilMetrics {
+  today: TodaySnapshot;
+  clientsCount: number;
+  productsCount: number;
+  pendingCrates: number;
+  cratesByType: Array<{ name: string; code: string; pieces: number }>;
+}
+
+function KpiTile({
+  label,
+  value,
+  hint,
+  tone = 'default',
+  to,
+  icon: Icon,
+}: {
+  label: string;
+  value: string;
+  hint?: string;
+  tone?: 'default' | 'success' | 'warning' | 'danger' | 'accent';
+  to?: string;
+  icon: typeof ShoppingCart;
+}) {
+  const toneClass =
+    tone === 'success'
+      ? 'text-[#16A36A] dark:text-emerald-400'
+      : tone === 'warning'
+        ? 'text-[#D9901A] dark:text-amber-400'
+        : tone === 'danger'
+          ? 'text-[#DC4545] dark:text-rose-400'
+          : tone === 'accent'
+            ? 'text-[#2563EB] dark:text-[#60A5FA]'
+            : 'text-[#182230] dark:text-slate-100';
+
+  const content = (
+    <>
+      <div className="flex items-center justify-between gap-2">
+        <span className="text-xs font-medium text-[#667085] dark:text-slate-400">{label}</span>
+        <Icon className="h-4 w-4 text-slate-400 dark:text-slate-500" aria-hidden="true" />
+      </div>
+      <div className={cn('font-mono-num mt-1.5 text-xl font-bold tracking-tight', toneClass)}>
+        {value}
+      </div>
+      {hint && <div className="mt-0.5 text-[11px] text-[#667085] dark:text-slate-400">{hint}</div>}
+    </>
+  );
+
+  const className =
+    'block rounded-xl border border-slate-200 bg-white p-4 transition-colors dark:border-slate-800 dark:bg-[#111A2E]';
+
+  return to ? (
+    <Link to={to} className={cn(className, 'hover:border-[#2563EB]/40 hover:bg-blue-50/30 dark:hover:bg-slate-800/60')}>
+      {content}
+    </Link>
+  ) : (
+    <div className={className}>{content}</div>
+  );
+}
 
 export function DashboardOverdueAlerts({ kpis }: { kpis: DashboardData['kpis'] }) {
   const overdueReceivablesCount = kpis.overdueReceivablesCount ?? 0;
@@ -31,122 +99,138 @@ export function DashboardOverdueAlerts({ kpis }: { kpis: DashboardData['kpis'] }
   if (overdueReceivablesCount === 0 && overdueSupplierDebtsCount === 0) return null;
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 6 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.22, ease: DP_EASE }}
-      role="region"
-      aria-label="Alertes d'échéances dépassées"
-      className="grid grid-cols-1 gap-3 md:grid-cols-2"
-    >
+    <div role="region" aria-label="Alertes d'échéances dépassées" className="grid grid-cols-1 gap-3 md:grid-cols-2">
       {overdueReceivablesCount > 0 && (
         <Link
           to="/debts"
-          className="flex items-center justify-between gap-3 rounded-xl border border-amber-300 dark:border-amber-900/60 bg-amber-50/80 dark:bg-amber-950/30 dp-surface-interactive px-4 py-3 text-xs hover:scale-[1.01] hover:bg-amber-100/70 dark:hover:bg-amber-950/50"
+          className="flex items-center justify-between gap-3 rounded-xl border border-amber-300 bg-amber-50/80 px-4 py-3 text-xs hover:bg-amber-100/70 dark:border-amber-900/60 dark:bg-amber-950/30 dark:hover:bg-amber-950/50"
         >
           <div className="flex items-center gap-2.5">
-            <AlertTriangle className="h-4 w-4 text-[#D9901A] shrink-0" />
+            <AlertTriangle className="h-4 w-4 shrink-0 text-[#D9901A]" />
             <div>
               <div className="font-semibold text-[#182230] dark:text-amber-200">
-                {overdueReceivablesCount} créance(s) client à échéance dépassée
+                {overdueReceivablesCount} créance(s) client en retard
               </div>
-              <div className="text-[#667085] dark:text-amber-300/80 font-mono-num">
+              <div className="font-mono-num text-[#667085] dark:text-amber-300/80">
                 Encours échu : {formatFcfa(overdueReceivablesTotal)}
               </div>
             </div>
           </div>
-          <span className="font-semibold text-[#D9901A] dark:text-amber-300 whitespace-nowrap shrink-0">
-            Relancer →
+          <span className="shrink-0 whitespace-nowrap font-semibold text-[#D9901A] dark:text-amber-300">
+            Encaisser →
           </span>
         </Link>
       )}
       {overdueSupplierDebtsCount > 0 && (
         <Link
           to="/suppliers"
-          className="flex items-center justify-between gap-3 rounded-xl border border-rose-300 dark:border-rose-900/60 bg-rose-50/80 dark:bg-rose-950/30 dp-surface-interactive px-4 py-3 text-xs hover:scale-[1.01] hover:bg-rose-100/70 dark:hover:bg-rose-950/50"
+          className="flex items-center justify-between gap-3 rounded-xl border border-rose-300 bg-rose-50/80 px-4 py-3 text-xs hover:bg-rose-100/70 dark:border-rose-900/60 dark:bg-rose-950/30 dark:hover:bg-rose-950/50"
         >
           <div className="flex items-center gap-2.5">
-            <AlertTriangle className="h-4 w-4 text-[#DC4545] shrink-0" />
+            <AlertTriangle className="h-4 w-4 shrink-0 text-[#DC4545]" />
             <div>
               <div className="font-semibold text-[#182230] dark:text-rose-200">
                 {overdueSupplierDebtsCount} dette(s) fournisseur échue(s)
               </div>
-              <div className="text-[#667085] dark:text-rose-300/80 font-mono-num">
+              <div className="font-mono-num text-[#667085] dark:text-rose-300/80">
                 Solde à régler : {formatFcfa(overdueSupplierDebtsTotal)}
               </div>
             </div>
           </div>
-          <span className="font-semibold text-[#DC4545] dark:text-rose-300 whitespace-nowrap shrink-0">
+          <span className="shrink-0 whitespace-nowrap font-semibold text-[#DC4545] dark:text-rose-300">
             Régler →
           </span>
         </Link>
       )}
-    </motion.div>
+    </div>
   );
 }
 
-export function DashboardKpiGrid({ kpis }: { kpis: DashboardData['kpis'] }) {
+export function DashboardEssentialGrid({
+  kpis,
+  metrics,
+}: {
+  kpis: DashboardData['kpis'];
+  metrics: AccueilMetrics;
+}) {
   return (
-    <MotionStaggerGrid className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-      <MetricCard
-        label="Chiffre d'affaires marchandises"
-        value={formatFcfa(kpis.revenueMerchandise)}
-        subtext={`${kpis.salesCount} vente(s) · Retour emballages : ${formatFcfa(kpis.depositsTotal)}`}
-        icon={TrendingUp}
+    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <KpiTile
+        label="Ventes du jour"
+        value={formatFcfa(metrics.today.revenue)}
+        hint={`${metrics.today.count} vente(s) aujourd'hui`}
         tone="accent"
+        to="/sales"
+        icon={ShoppingCart}
       />
-      <MetricCard
-        label="Encaissements totaux"
-        value={formatFcfa(kpis.collectionsTotal)}
-        subtext="Tous moyens confondus"
-        icon={Wallet}
+      <KpiTile
+        label="Encaissements du jour"
+        value={formatFcfa(metrics.today.collected)}
+        hint="Espèces et paiements numériques"
         tone="success"
+        icon={Wallet}
       />
-      <MetricCard
-        label="Espèces théoriques en caisse"
-        value={kpis.cashSessionOpen ? formatFcfa(kpis.cashPhysicalTheoretical) : 'Caisse fermée'}
-        subtext={
-          kpis.cashSessionOpen
-            ? `${kpis.cashSessionReference} · Numérique : ${formatFcfa(kpis.digitalSessionTotal)}`
-            : 'Ouvrez une session pour encaisser'
-        }
-        icon={Landmark}
-        tone={kpis.cashSessionOpen ? 'default' : 'warning'}
-      />
-      <MetricCard
+      <KpiTile
         label="Créances clients"
         value={formatFcfa(kpis.receivablesTotal)}
-        subtext={`${kpis.receivablesCount} facture(s) en attente`}
-        icon={Users}
+        hint={`${kpis.receivablesCount} facture(s) en attente`}
         tone={kpis.receivablesTotal > 0 ? 'warning' : 'default'}
+        to="/debts"
+        icon={Users}
       />
-      <MetricCard
-        label="Dettes fournisseurs"
-        value={formatFcfa(kpis.supplierDebtsTotal)}
-        subtext={`${kpis.supplierDebtsCount} réception(s) à régler`}
-        icon={Truck}
-        tone={kpis.supplierDebtsTotal > 0 ? 'danger' : 'default'}
+      <KpiTile
+        label="Clients"
+        value={String(metrics.clientsCount)}
+        hint="Fiches clients enregistrées"
+        to="/clients"
+        icon={Users}
       />
-      <MetricCard
-        label="Dépenses enregistrées"
-        value={formatFcfa(kpis.expensesTotal)}
-        subtext="Sorties de caisse opérationnelles"
-        icon={Receipt}
+      <KpiTile
+        label="Produits"
+        value={String(metrics.productsCount)}
+        hint="Références actives au catalogue"
+        to="/products"
+        icon={ShoppingCart}
       />
-      <MetricCard
-        label="Stock faible"
-        value={`${kpis.lowStockCount} produit(s)`}
-        subtext="Sous le seuil minimum configuré"
+      <KpiTile
+        label="Alertes de stock"
+        value={`${kpis.lowStockCount} faible(s)`}
+        hint={
+          kpis.outOfStockCount > 0
+            ? `${kpis.outOfStockCount} rupture(s) à réapprovisionner`
+            : 'Aucune rupture de stock'
+        }
+        tone={kpis.outOfStockCount > 0 ? 'danger' : kpis.lowStockCount > 0 ? 'warning' : 'success'}
+        to="/stock"
         icon={AlertTriangle}
-        tone={kpis.lowStockCount > 0 ? 'warning' : 'success'}
       />
-      <MetricCard
-        label="Ruptures de stock"
-        value={`${kpis.outOfStockCount} produit(s)`}
-        subtext="Quantité disponible nulle"
-        icon={ShoppingBag}
-        tone={kpis.outOfStockCount > 0 ? 'danger' : 'success'}
+      <KpiTile
+        label="Casiers à récupérer"
+        value={`${metrics.pendingCrates} pièce(s)`}
+        hint={
+          metrics.cratesByType.length > 0
+            ? metrics.cratesByType
+                .slice(0, 2)
+                .map((crate) => `${crate.name} : ${crate.pieces}`)
+                .join(' · ')
+            : 'Aucun casier en circulation'
+        }
+        tone={metrics.pendingCrates > 0 ? 'accent' : 'success'}
+        to="/consignments"
+        icon={PackageOpen}
       />
-    </MotionStaggerGrid>
+      <KpiTile
+        label="Caisse"
+        value={kpis.cashSessionOpen ? formatFcfa(kpis.cashPhysicalTheoretical) : 'Fermée'}
+        hint={
+          kpis.cashSessionOpen
+            ? `${kpis.cashSessionReference ?? ''} · Numérique ${formatFcfa(kpis.digitalSessionTotal)}`
+            : 'Ouvrez une session pour encaisser'
+        }
+        tone={kpis.cashSessionOpen ? 'default' : 'warning'}
+        to="/cash"
+        icon={Wallet}
+      />
+    </div>
   );
 }

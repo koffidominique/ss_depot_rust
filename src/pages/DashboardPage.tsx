@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { PackagePlus, Plus } from 'lucide-react';
-import { FormTipsButton } from '../components/common/FormTipsButton.tsx';
+import { ChevronDown, PackagePlus, Plus, ShoppingCart, WalletCards } from 'lucide-react';
 import { ErrorState, LoadingState } from '../components/common/States.tsx';
 import { useDashboardData } from '../features/reports/hooks/useDashboardData.ts';
 import {
@@ -11,14 +10,19 @@ import {
 import { MonthlySalesChart } from '../features/reports/components/MonthlySalesChart.tsx';
 import {
   DashboardBottomPanels,
-  DashboardKpiGrid,
+  DashboardEssentialGrid,
   DashboardOverdueAlerts,
   DashboardTopProductsCard,
 } from '../features/reports/components/DashboardPanels.tsx';
 
+/* ============================================================================
+ * Accueil — le gérant voit en un écran l'essentiel de sa journée
+ * ============================================================================ */
+
 export function DashboardPage() {
   const [onboardingOpen, setOnboardingOpen] = useState(false);
   const [obError, setObError] = useState<string | null>(null);
+  const [analysisOpen, setAnalysisOpen] = useState(false);
 
   const {
     monthLabel,
@@ -27,6 +31,10 @@ export function DashboardPage() {
     settingsQuery,
     monthlyReportQuery,
     monthlyDailyRows,
+    todaySnapshot,
+    clientsCount,
+    productsCount,
+    packagingSnapshot,
     onboardingMutation,
   } = useDashboardData();
 
@@ -37,7 +45,7 @@ export function DashboardPage() {
         message={
           dashboardQuery.error instanceof Error
             ? dashboardQuery.error.message
-            : 'Erreur de chargement du tableau de bord.'
+            : 'Erreur de chargement de l’accueil.'
         }
         onRetry={() => dashboardQuery.refetch()}
       />
@@ -54,7 +62,7 @@ export function DashboardPage() {
   const needsOnboarding = settingsQuery.data?.settings?.setup_completed === 0;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       {needsOnboarding && (
         <OnboardingBanner
           onOpenSetup={() => {
@@ -85,29 +93,36 @@ export function DashboardPage() {
         }
       />
 
-      <div className="flex flex-wrap items-center justify-between gap-4">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 className="font-display text-lg font-semibold text-[#182230] dark:text-slate-100">
-            Situation commerciale et financière
+            Bonjour, voici l&apos;essentiel
           </h2>
           <p className="text-xs text-[#667085] dark:text-slate-400">
-            Indicateurs calculés en temps réel depuis les écritures validées en FCFA.
+            Ventes, encaissements, dettes et casiers en temps réel.
           </p>
         </div>
-        <div className="flex flex-wrap items-center gap-3">
-          <FormTipsButton topicId="dashboard" label="Comprendre les KPI" />
+        <div className="flex flex-wrap items-center gap-2">
           <Link
             to="/purchases"
-            className="inline-flex items-center gap-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#111A2E] dp-surface-interactive px-4 py-2 text-xs font-semibold text-[#182230] dark:text-slate-100 hover:scale-[1.02] active:scale-[0.98] whitespace-nowrap shrink-0"
+            className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-[#182230] hover:bg-slate-50 dark:border-slate-700 dark:bg-[#111A2E] dark:text-slate-100 dark:hover:bg-slate-800"
           >
             <PackagePlus className="h-4 w-4 text-[#2563EB]" />
-            Nouvel approvisionnement
+            Approvisionnement
+          </Link>
+          <Link
+            to="/debts"
+            className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-[#182230] hover:bg-slate-50 dark:border-slate-700 dark:bg-[#111A2E] dark:text-slate-100 dark:hover:bg-slate-800"
+          >
+            <WalletCards className="h-4 w-4 text-[#D9901A]" />
+            Encaisser
           </Link>
           <Link
             to="/sales/new"
-            className="inline-flex items-center gap-2 rounded-lg bg-[#2563EB] dp-btn-elevated px-4 py-2 text-xs font-semibold text-white hover:bg-blue-700 hover:scale-[1.025] active:scale-[0.975] whitespace-nowrap shrink-0"
+            className="inline-flex items-center gap-2 rounded-lg bg-[#2563EB] px-3.5 py-2 text-xs font-semibold text-white hover:bg-blue-700"
           >
             <Plus className="h-4 w-4" />
+            <ShoppingCart className="h-4 w-4" />
             Nouvelle vente
           </Link>
         </div>
@@ -115,26 +130,55 @@ export function DashboardPage() {
 
       <DashboardOverdueAlerts kpis={kpis} />
 
-      <DashboardKpiGrid kpis={kpis} />
+      <DashboardEssentialGrid
+        kpis={kpis}
+        metrics={{
+          today: todaySnapshot,
+          clientsCount,
+          productsCount,
+          pendingCrates: packagingSnapshot.pendingCrates,
+          cratesByType: packagingSnapshot.cratesByType,
+        }}
+      />
 
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-        <MonthlySalesChart
-          monthLabel={monthLabel}
-          daysInMonth={daysInMonth}
-          monthlyDailyRows={monthlyDailyRows}
-          monthlyRevenue={monthlyRevenue}
-          monthlyCollected={monthlyCollected}
-          monthlySalesCount={monthlySalesCount}
-          activeDaysCount={activeDaysCount}
-          avgPerActiveDay={avgPerActiveDay}
-          isLoading={monthlyReportQuery.isLoading}
-          error={monthlyReportQuery.error}
-          onRetry={() => monthlyReportQuery.refetch()}
-        />
-        <DashboardTopProductsCard topProducts={topProducts} />
+      <div>
+        <button
+          type="button"
+          onClick={() => setAnalysisOpen((open) => !open)}
+          aria-expanded={analysisOpen}
+          className="flex w-full items-center justify-between gap-2 rounded-xl border border-slate-200 bg-white px-4 py-3 text-left text-sm font-semibold hover:bg-slate-50 dark:border-slate-800 dark:bg-[#111A2E] dark:hover:bg-slate-800/60"
+        >
+          <span>Analyse du mois · {monthLabel}</span>
+          <ChevronDown
+            className={`h-4 w-4 text-[#667085] transition-transform ${analysisOpen ? 'rotate-180' : ''}`}
+            aria-hidden="true"
+          />
+        </button>
+
+        {analysisOpen && (
+          <div className="mt-4 space-y-4">
+            <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
+              <div className="lg:col-span-2">
+                <MonthlySalesChart
+                  monthLabel={monthLabel}
+                  daysInMonth={daysInMonth}
+                  monthlyDailyRows={monthlyDailyRows}
+                  monthlyRevenue={monthlyRevenue}
+                  monthlyCollected={monthlyCollected}
+                  monthlySalesCount={monthlySalesCount}
+                  activeDaysCount={activeDaysCount}
+                  avgPerActiveDay={avgPerActiveDay}
+                  isLoading={monthlyReportQuery.isLoading}
+                  error={monthlyReportQuery.error}
+                  onRetry={() => monthlyReportQuery.refetch()}
+                />
+              </div>
+              <DashboardTopProductsCard topProducts={topProducts} />
+            </div>
+            <DashboardBottomPanels lowStockProducts={lowStockProducts} recentAudit={recentAudit} />
+          </div>
+        )}
       </div>
-
-      <DashboardBottomPanels lowStockProducts={lowStockProducts} recentAudit={recentAudit} />
     </div>
   );
 }

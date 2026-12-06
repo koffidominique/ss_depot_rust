@@ -5,7 +5,7 @@
 use serde::{Deserialize, Serialize};
 
 use crate::application::auth::{require_current_actor_permission, Permission};
-use crate::application::reports::get_settings;
+use crate::application::reports::{get_settings, AppSettingsDto};
 use crate::error::{CoreError, CoreResult};
 use crate::infrastructure::db::DepotDb;
 
@@ -183,7 +183,6 @@ pub async fn generate_document_pdf(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::application::reports::AppSettingsDto;
 
     #[test]
     fn compact_customer_order_receipt_is_one_page_and_matches_reference_sections() {

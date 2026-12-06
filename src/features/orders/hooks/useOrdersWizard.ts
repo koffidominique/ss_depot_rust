@@ -13,8 +13,9 @@ import {
   saveOrderDraft,
   type OrderDraftState,
 } from '../utils/orderComposition.ts';
-import { buildOrderReceiptDocument } from '../utils/orderPrintDocument.ts';
-import type { PrintableDocumentData } from '../../../components/documents/DocumentPrintModal.tsx';
+
+/** Étape de confirmation : figée, le wizard n'a que 4 étapes (1→3 puis confirmation). */
+export const CONFIRMATION_STEP = 4;
 
 export const EMPTY_ORDER_DRAFT: OrderDraftState = {
   customer_id: null,
@@ -32,7 +33,6 @@ export function useOrdersWizard() {
   const [draft, setDraft] = useState<OrderDraftState>(() => loadOrderDraft() ?? EMPTY_ORDER_DRAFT);
   const [editingOrderId, setEditingOrderId] = useState<number | null>(null);
   const [activeOrder, setActiveOrder] = useState<CustomerOrderDetail | null>(null);
-  const [receiptDoc, setReceiptDoc] = useState<PrintableDocumentData | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -164,10 +164,10 @@ export function useOrdersWizard() {
       clearOrderDraft();
       setDraft(EMPTY_ORDER_DRAFT);
       refreshAll(detail);
-      const client =
-        clientsQuery.data?.find((c) => c.id === detail.order.customer_id) ?? null;
-      setReceiptDoc(buildOrderReceiptDocument(detail, client, null));
-      setStep(5);
+      /* Aucun aperçu modal automatique : il recouvrait la confirmation et
+       * bloquait les actions suivantes (confirmer, livrer, encaisser).
+       * Le reçu reste accessible via « Accusé de commande client ». */
+      setStep(CONFIRMATION_STEP);
     },
     onError: (err) => setError(err instanceof Error ? err.message : 'Erreur création commande.'),
   });
@@ -212,8 +212,6 @@ export function useOrdersWizard() {
     setEditingOrderId,
     activeOrder,
     setActiveOrder,
-    receiptDoc,
-    closeReceiptDoc: () => setReceiptDoc(null),
     error,
     setError,
     clients: clientsQuery.data ?? [],
@@ -223,6 +221,7 @@ export function useOrdersWizard() {
     variantOptions,
     effectivePreview,
     isServerPreview: Boolean(validLineInputs.length > 0 && serverPreviewQuery.data),
+    validLineCount: validLineInputs.length,
     createMutation,
     actionMutation,
     startEditingDraft,

@@ -160,7 +160,7 @@ export function SupplierDetailModal({
                         <Edit3 className="h-3.5 w-3.5" />
                         Modifier
                       </button>
-                      <Dialog.Close className="rounded-lg p-1 text-slate-400">
+                      <Dialog.Close aria-label="Fermer la fenêtre" className="rounded-lg p-1 text-slate-400">
                         <X className="h-4 w-4" />
                       </Dialog.Close>
                     </div>

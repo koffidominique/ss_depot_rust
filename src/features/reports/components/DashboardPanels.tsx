@@ -2,5 +2,10 @@
  * Barrel de compatibilité — Panneaux & KPI du tableau de bord
  * ============================================================================ */
 
-export { DashboardKpiGrid, DashboardOverdueAlerts } from './DashboardKpiGrid.tsx';
+export {
+  DashboardEssentialGrid,
+  DashboardOverdueAlerts,
+  type ClientPackagingSnapshot,
+  type TodaySnapshot,
+} from './DashboardKpiGrid.tsx';
 export { DashboardBottomPanels, DashboardTopProductsCard } from './DashboardActivityPanels.tsx';

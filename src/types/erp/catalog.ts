@@ -154,6 +154,26 @@ export interface ProductSalesUnit {
   is_active: number;
 }
 
+export interface ProductPriceHistoryEntry {
+  id: number;
+  entity_type: string;
+  entity_id: number;
+  variant_id: number | null;
+  sales_unit_id: number | null;
+  supplier_id: number | null;
+  price_type: string | null;
+  old_price: number | null;
+  new_price: number | null;
+  old_packaging_value: number | null;
+  new_packaging_value: number | null;
+  currency: string;
+  effective_from: string | null;
+  effective_to: string | null;
+  changed_by: number | null;
+  reason: string | null;
+  created_at: string;
+}
+
 export interface ProductSupplierLink {
   id: number;
   product_id: number;
