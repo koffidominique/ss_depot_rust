@@ -1,38 +1,20 @@
 import { useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { motion } from 'motion/react';
 import { Menu } from 'lucide-react';
-import { DP_BUTTON_HOVER, DP_BUTTON_TAP, DP_SPRING_SNAPPY } from '../components/motion/MotionPrimitives.tsx';
 import { usePwaInstall } from '../pwa/pwaManager.ts';
 import { apiClient } from '../services/api/createApiClient.ts';
 import { useUiStore } from '../stores/uiStore.ts';
 import { resolveTopicIdFromPath } from '../data/businessTips.ts';
+import { resolvePageMeta } from './navigation.ts';
 import { GlobalSearchModal } from '../components/common/GlobalSearchModal.tsx';
+import { ConfirmDialog } from '../components/dialogs/ConfirmDialog.tsx';
 import { HeaderActions } from './HeaderActions.tsx';
 
 /* ============================================================================
  * En-tête applicatif principal (fil d'Ariane, raccourcis clavier & état global)
  * ============================================================================ */
 
-const PAGE_TITLES: Record<string, string> = {
-  '/': 'Tableau de bord',
-  '/sales/new': 'Nouvelle vente (Point de vente)',
-  '/sales': 'Historique des ventes',
-  '/clients': 'Clients & Politiques de crédit',
-  '/debts': 'Créances clients',
-  '/products': 'Catalogue produits & conditionnements',
-  '/stock': 'Stocks & Mouvements',
-  '/inventories': 'Inventaires physiques',
-  '/consignments': 'Consignations & Emballages vides',
-  '/suppliers': 'Fournisseurs',
-  '/purchases': 'Approvisionnements & Réceptions',
-  '/cash': 'Session de caisse',
-  '/expenses': 'Dépenses',
-  '/reports': 'Rapports & Indicateurs financiers',
-  '/settings': 'Paramètres généraux',
-  '/backups': 'Sauvegardes & Restauration',
-};
 
 export function Header({ onOpenMobileMenu }: { onOpenMobileMenu?: () => void } = {}) {
   const location = useLocation();
@@ -47,6 +29,9 @@ export function Header({ onOpenMobileMenu }: { onOpenMobileMenu?: () => void } =
   const { canInstall, isOnline, promptInstall } = usePwaInstall();
   const [searchOpen, setSearchOpen] = useState(false);
   const [isShuttingDown, setIsShuttingDown] = useState(false);
+  const [shutdownConfirmOpen, setShutdownConfirmOpen] = useState(false);
+  const [shutdownForceOpen, setShutdownForceOpen] = useState(false);
+  const [shutdownError, setShutdownError] = useState<string | null>(null);
 
   /* --- Synchronisation du profil utilisateur courant --- */
   useEffect(() => {
@@ -77,7 +62,9 @@ export function Header({ onOpenMobileMenu }: { onOpenMobileMenu?: () => void } =
     return () => window.removeEventListener('keydown', onKeyDown);
   }, []);
 
-  const title = PAGE_TITLES[location.pathname] ?? 'DEPOTPRO ERP';
+  const meta = resolvePageMeta(location.pathname);
+  const title = meta.title;
+  const sectionLabel = meta.section?.label ?? 'DEPOTPRO';
   const topicId = resolveTopicIdFromPath(location.pathname);
 
   const { data: cash } = useQuery({
@@ -110,19 +97,27 @@ export function Header({ onOpenMobileMenu }: { onOpenMobileMenu?: () => void } =
 
   const handleShutdown = async () => {
     if (isShuttingDown) return;
-    if (!confirm('Voulez-vous vraiment fermer l\'application ? Une sauvegarde automatique sera effectuée avant la fermeture.')) return;
-
     setIsShuttingDown(true);
+    setShutdownError(null);
+
     try {
       await apiClient.createBackup();
     } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : 'Erreur inconnue';
-      if (!confirm(`La sauvegarde automatique a échoué : ${errorMessage}\nVoulez-vous quand même fermer l'application ?`)) {
-        setIsShuttingDown(false);
-        return;
-      }
+      // La sauvegarde a échoué : on demande une confirmation explicite avant de fermer.
+      setIsShuttingDown(false);
+      setShutdownError(
+        `La sauvegarde automatique a échoué : ${
+          err instanceof Error ? err.message : 'erreur inconnue'
+        }. Fermer quand même l'application ?`
+      );
+      setShutdownForceOpen(true);
+      return;
     }
 
+    await performShutdown();
+  };
+
+  const performShutdown = async () => {
     try {
       setToken(null);
       await apiClient.shutdownApp();
@@ -136,21 +131,18 @@ export function Header({ onOpenMobileMenu }: { onOpenMobileMenu?: () => void } =
     <header className="no-print flex h-16 items-center justify-between gap-2 sm:gap-4 border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111A2E] dp-surface px-3 sm:px-6 shrink-0">
       <div className="flex min-w-0 flex-1 items-center gap-2.5">
         {onOpenMobileMenu && (
-          <motion.button
+          <button
             type="button"
-            whileHover={DP_BUTTON_HOVER}
-            whileTap={DP_BUTTON_TAP}
-            transition={DP_SPRING_SNAPPY}
             onClick={onOpenMobileMenu}
             aria-label="Ouvrir le menu de navigation"
             className="md:hidden rounded-lg border border-slate-200 dark:border-slate-700 p-2 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 shrink-0"
           >
             <Menu className="h-4 w-4" />
-          </motion.button>
+          </button>
         )}
         <div className="min-w-0 flex-1">
           <div className="hidden sm:flex items-center gap-2 text-xs text-[#667085] dark:text-slate-400">
-            <span>DEPOTPRO</span>
+            <span>{sectionLabel}</span>
             <span aria-hidden="true">/</span>
             <span className="truncate">{title}</span>
           </div>
@@ -178,6 +170,39 @@ export function Header({ onOpenMobileMenu }: { onOpenMobileMenu?: () => void } =
       />
 
       <GlobalSearchModal open={searchOpen} onOpenChange={setSearchOpen} />
+
+      <ConfirmDialog
+        open={shutdownConfirmOpen}
+        title="Fermer DEPOTPRO ?"
+        message="Une sauvegarde de sécurité est créée automatiquement avant la fermeture. Vous pourrez rouvrir l'application à tout moment."
+        confirmLabel="Fermer l'application"
+        tone="warning"
+        isLoading={isShuttingDown}
+        error={shutdownError}
+        onClose={() => setShutdownConfirmOpen(false)}
+        onConfirm={() => {
+          setShutdownConfirmOpen(false);
+          void handleShutdown();
+        }}
+      />
+
+      <ConfirmDialog
+        open={shutdownForceOpen}
+        title="Sauvegarde échouée"
+        message={shutdownError ?? 'La sauvegarde automatique a échoué.'}
+        confirmLabel="Fermer sans sauvegarde"
+        tone="danger"
+        isLoading={isShuttingDown}
+        onClose={() => {
+          setShutdownForceOpen(false);
+          setShutdownError(null);
+        }}
+        onConfirm={() => {
+          setShutdownForceOpen(false);
+          setIsShuttingDown(true);
+          void performShutdown();
+        }}
+      />
     </header>
   );
 }

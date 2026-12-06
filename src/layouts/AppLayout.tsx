@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { Navigate, Outlet, useLocation } from 'react-router-dom';
-import { motion } from 'motion/react';
 import { Sidebar } from './Sidebar.tsx';
 import { Header } from './Header.tsx';
+import { SectionNav } from './SectionNav.tsx';
+import { MobileNav, MobileNavSpacer } from './MobileNav.tsx';
 import { BusinessTipsModal } from '../components/common/BusinessTipsModal.tsx';
-import { DP_EASE } from '../components/motion/MotionPrimitives.tsx';
 import { useUiStore } from '../stores/uiStore.ts';
 import { useSettingsQueries } from '../features/settings/hooks/useSettingsData.ts';
 
@@ -56,7 +56,7 @@ export function AppLayout() {
   }
 
   return (
-    <div className="flex h-screen w-full overflow-hidden bg-[#F5F7FB] dark:bg-[#0B1220] text-[#182230] dark:text-slate-100">
+    <div className="flex h-screen w-full overflow-hidden bg-[#F5F7FB] text-[#182230] dark:bg-[#0B1220] dark:text-slate-100">
       <Sidebar
         mobileOpen={mobileMenuOpen}
         onCloseMobile={() => setMobileMenuOpen(false)}
@@ -65,18 +65,18 @@ export function AppLayout() {
       />
       <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
         <Header onOpenMobileMenu={() => setMobileMenuOpen(true)} />
-        <main className="flex-1 overflow-y-auto p-4 sm:p-6">
-          <motion.div
+        <SectionNav />
+        <main className="flex-1 overflow-y-auto">
+          <div
             key={location.pathname}
-            initial={{ opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.22, ease: DP_EASE }}
-            className="mx-auto max-w-[1400px]"
+            className="dp-page mx-auto max-w-[1400px] p-4 pb-24 sm:p-6 sm:pb-6"
           >
             <Outlet />
-          </motion.div>
+          </div>
+          <MobileNavSpacer />
         </main>
       </div>
+      <MobileNav />
       <BusinessTipsModal />
     </div>
   );

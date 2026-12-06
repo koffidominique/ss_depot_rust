@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { apiClient } from '../../services/api/createApiClient.ts';
 import { formatFcfa, formatQty } from '../../utils/format.ts';
+import { searchableScreens } from '../../layouts/navigation.ts';
 
 interface SearchDestination {
   id: string;
@@ -23,24 +24,7 @@ interface SearchDestination {
   to: string;
 }
 
-const SCREEN_SHORTCUTS: Array<{ title: string; subtitle: string; to: string; keywords: string }> = [
-  { title: 'Tableau de bord', subtitle: 'Pilotage & KPI', to: '/', keywords: 'accueil kpi alertes' },
-  { title: 'Nouvelle vente', subtitle: 'Point de vente / Facturation', to: '/sales/new', keywords: 'pos caisse ticket facture' },
-  { title: 'Historique des ventes', subtitle: 'Factures, retours et avoirs', to: '/sales', keywords: 'ventes annulation avoir' },
-  { title: 'Clients & Politiques de crédit', subtitle: 'Fiches et plafonds', to: '/clients', keywords: 'client credit plafond' },
-  { title: 'Créances clients', subtitle: 'Règlements et échéances', to: '/debts', keywords: 'dettes impayes recouvrement' },
-  { title: 'Catalogue produits', subtitle: 'Articles, casiers, tarif détail', to: '/products', keywords: 'articles prix casier' },
-  { title: 'Stocks & Mouvements', subtitle: 'Valorisation et ajustements', to: '/stock', keywords: 'stock alerte entree sortie' },
-  { title: 'Inventaires physiques', subtitle: 'Comptages et écarts', to: '/inventories', keywords: 'inventaire comptage ecart' },
-  { title: 'Retour emballages', subtitle: 'Casiers et palettes', to: '/consignments', keywords: 'retour emballage vide casier palette' },
-  { title: 'Fournisseurs', subtitle: 'Contacts et dettes', to: '/suppliers', keywords: 'fournisseur dette achat' },
-  { title: 'Approvisionnements', subtitle: 'Commandes et réceptions', to: '/purchases', keywords: 'achat commande reception' },
-  { title: 'Session de caisse', subtitle: 'Ouverture, mouvements et clôture', to: '/cash', keywords: 'caisse especes wave orange' },
-  { title: 'Dépenses', subtitle: 'Charges d’exploitation', to: '/expenses', keywords: 'depense charge carburant' },
-  { title: 'Rapports financiers', subtitle: 'Rentabilité et exports PDF', to: '/reports', keywords: 'bilan rapport pdf marge' },
-  { title: 'Paramètres généraux', subtitle: 'Société, logo, moyens de paiement, PIN', to: '/settings', keywords: 'logo pin parametres' },
-  { title: 'Sauvegardes & Restauration', subtitle: 'Copies SQLite vérifiées', to: '/backups', keywords: 'backup sauvegarde restauration' },
-];
+const SCREEN_SHORTCUTS = searchableScreens();
 
 export function GlobalSearchModal({
   open,
@@ -114,7 +98,7 @@ export function GlobalSearchModal({
           group: 'Clients',
           title: c.name,
           subtitle: `${c.code}${c.phone ? ` · ${c.phone}` : ''} · Encours ${formatFcfa(c.unpaid_balance)}`,
-          to: '/clients',
+          to: `/clients/${c.id}`,
         });
       }
       for (const s of (suppliers || []).slice(0, 4)) {
