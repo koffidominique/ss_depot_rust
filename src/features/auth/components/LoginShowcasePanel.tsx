@@ -1,6 +1,4 @@
 import { BarChart3, CheckCircle2, LockKeyhole, Package, Truck, Users } from 'lucide-react';
-import { motion } from 'motion/react';
-import { DP_CARD_HOVER, DP_SPRING } from '../../../components/motion/MotionPrimitives.tsx';
 
 /* ============================================================================
  * Panneau gauche de présentation sur l'écran de connexion (Hero + garanties)
@@ -67,24 +65,20 @@ export function LoginShowcasePanel() {
           </div>
 
           <div className="grid grid-cols-2 gap-3">
-            {FEATURE_HIGHLIGHTS.map((item, i) => (
-              <motion.div
+            {FEATURE_HIGHLIGHTS.map((item) => (
+              <div
                 key={item.title}
-                initial={{ opacity: 0, y: 12 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ ...DP_SPRING, delay: 0.08 + i * 0.05 }}
-                whileHover={DP_CARD_HOVER}
                 className="group relative rounded-2xl bg-white/10 backdrop-blur-sm border border-white/25 p-4 hover:bg-white/15 hover:border-amber-300/50 hover:shadow-[0_14px_30px_-10px_rgba(251,191,36,0.28)] transition-colors"
               >
                 <div className="absolute inset-0 bg-gradient-to-br from-yellow-400/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity rounded-2xl" />
-                <div className="relative flex h-10 w-10 items-center justify-center rounded-xl bg-white/15 group-hover:bg-white/25 group-hover:scale-110 transition-all">
+                <div className="relative flex h-10 w-10 items-center justify-center rounded-xl bg-white/15 group-hover:bg-white/25 transition-colors">
                   <item.icon className="h-5 w-5 text-white" />
                 </div>
                 <div className="relative mt-3">
                   <h3 className="font-semibold text-white">{item.title}</h3>
                   <p className="text-xs text-white/70">{item.desc}</p>
                 </div>
-              </motion.div>
+              </div>
             ))}
           </div>
         </div>

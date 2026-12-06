@@ -1,7 +1,5 @@
-import { motion } from 'motion/react';
 import { CheckCircle2, Printer } from 'lucide-react';
 import type { PrintableDocumentData } from '../../../components/documents/DocumentPrintModal.tsx';
-import { DP_BUTTON_HOVER, DP_BUTTON_TAP, DP_SPRING_SNAPPY } from '../../../components/motion/MotionPrimitives.tsx';
 import type { SaleDetail } from '../../../types/erp.ts';
 import { formatFcfa, formatQty, packagingContentsLabel } from '../../../utils/format.ts';
 
@@ -102,11 +100,8 @@ interface ValidatedSaleBannerProps {
 
 export function ValidatedSaleBanner({ sale, onPrint, onClose }: ValidatedSaleBannerProps) {
   return (
-    <motion.div
-      initial={{ opacity: 0, scale: 0.96, y: -8 }}
-      animate={{ opacity: 1, scale: 1, y: 0 }}
-      transition={DP_SPRING_SNAPPY}
-      className="rounded-xl border border-emerald-200 dark:border-emerald-900/50 bg-white dark:bg-[#111A2E] dp-surface-interactive p-6"
+    <div
+      className="rounded-xl border border-emerald-200 dark:border-emerald-900/50 bg-white dark:bg-[#111A2E] dp-surface p-6"
     >
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-3">
@@ -122,29 +117,23 @@ export function ValidatedSaleBanner({ sale, onPrint, onClose }: ValidatedSaleBan
           </div>
         </div>
         <div className="flex items-center gap-2.5 no-print">
-          <motion.button
+          <button
             type="button"
-            whileHover={DP_BUTTON_HOVER}
-            whileTap={DP_BUTTON_TAP}
-            transition={DP_SPRING_SNAPPY}
             onClick={() => onPrint(buildSalePrintableDoc(sale))}
             className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 dark:border-slate-700 px-3.5 py-2 text-xs font-medium hover:bg-slate-50 dark:hover:bg-slate-800 hover:shadow-xs transition-colors"
           >
             <Printer className="h-3.5 w-3.5" />
             Imprimer / PDF
-          </motion.button>
-          <motion.button
+          </button>
+          <button
             type="button"
-            whileHover={DP_BUTTON_HOVER}
-            whileTap={DP_BUTTON_TAP}
-            transition={DP_SPRING_SNAPPY}
             onClick={onClose}
             className="rounded-lg bg-[#2563EB] dp-btn-elevated px-3.5 py-2 text-xs font-semibold text-white"
           >
             Fermer
-          </motion.button>
+          </button>
         </div>
       </div>
-    </motion.div>
+    </div>
   );
 }

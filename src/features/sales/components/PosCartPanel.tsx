@@ -1,7 +1,5 @@
-import { AnimatePresence, motion } from 'motion/react';
 import { PauseCircle, PlayCircle, ShoppingCart, Trash2, UserPlus } from 'lucide-react';
 import { FormTipsButton } from '../../../components/common/FormTipsButton.tsx';
-import { DP_EASE } from '../../../components/motion/MotionPrimitives.tsx';
 import { QuantityInput } from '../../../components/common/QuantityInput.tsx';
 import { formatFcfa } from '../../../utils/format.ts';
 import type { CartItem, HeldCart } from '../../../stores/uiStore.ts';
@@ -214,16 +212,11 @@ export function PosCartPanel({
               Sélectionnez un conditionnement à gauche pour démarrer la vente.
             </p>
           ) : (
-            <AnimatePresence initial={false}>
-              {posCart.map((item) => {
+            posCart.map((item) => {
                 const lineCalc = totals.lineResults[item.key];
                 return (
-                  <motion.div
+                  <div
                     key={item.key}
-                    initial={{ opacity: 0, y: -6 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, x: 14, transition: { duration: 0.14 } }}
-                    transition={{ duration: 0.2, ease: DP_EASE }}
                     className="py-2.5 space-y-1.5"
                   >
                     <div className="flex items-start justify-between gap-2">
@@ -264,10 +257,9 @@ export function PosCartPanel({
                           : '—'}
                       </div>
                     </div>
-                  </motion.div>
+                  </div>
                 );
-              })}
-            </AnimatePresence>
+              })
           )}
         </div>
 
