@@ -352,20 +352,17 @@ export function OrdersPage() {
                     }),
                   )
                 }
-                onInvoiceAndPay={() =>
+                onSettleAndInvoice={() =>
                   actionMutation.mutate(async () => {
-                    let detail =
-                      activeOrder.order.status === 'delivered'
-                        ? await apiClient.invoiceCustomerOrder(activeOrder.order.id)
-                        : activeOrder;
-                    const due = detail.order.total_to_collect_xof - detail.order.paid_xof;
+                    const due =
+                      activeOrder.order.total_to_collect_xof - activeOrder.order.paid_xof;
                     if (due > 0) {
-                      detail = await apiClient.payCustomerOrder(activeOrder.order.id, {
+                      await apiClient.payCustomerOrder(activeOrder.order.id, {
                         amount_xof: due,
-                        method: detail.order.payment_method ?? 'cash',
+                        method: activeOrder.order.payment_method ?? 'cash',
                       });
                     }
-                    return detail;
+                    return apiClient.invoiceCustomerOrder(activeOrder.order.id);
                   })
                 }
                 onCancel={() =>
